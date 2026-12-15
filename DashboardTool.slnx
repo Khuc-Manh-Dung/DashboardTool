@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DashboardTool.App/DashboardTool.App.csproj" />
+    <Project Path="src/DashboardTool.Core/DashboardTool.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/Plugins/">
+    <Project Path="src/Plugins/DashboardTool.Plugin.DiskHealth/DashboardTool.Plugin.DiskHealth.csproj" />
+    <Project Path="src/Plugins/DashboardTool.Plugin.ImageConverter/DashboardTool.Plugin.ImageConverter.csproj" />
+    <Project Path="src/Plugins/DashboardTool.Plugin.PdfTools/DashboardTool.Plugin.PdfTools.csproj" />
+    <Project Path="src/Plugins/DashboardTool.Plugin.QrGenerator/DashboardTool.Plugin.QrGenerator.csproj" />
+    <Project Path="src/Plugins/DashboardTool.Plugin.SystemInfo/DashboardTool.Plugin.SystemInfo.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DashboardTool.Core.Tests/DashboardTool.Core.Tests.csproj" />
+    <Project Path="tests/DashboardTool.Plugin.DiskHealth.Tests/DashboardTool.Plugin.DiskHealth.Tests.csproj" />
+    <Project Path="tests/DashboardTool.Plugin.ImageConverter.Tests/DashboardTool.Plugin.ImageConverter.Tests.csproj" />
+    <Project Path="tests/DashboardTool.Plugin.PdfTools.Tests/DashboardTool.Plugin.PdfTools.Tests.csproj" />
+    <Project Path="tests/DashboardTool.Plugin.QrGenerator.Tests/DashboardTool.Plugin.QrGenerator.Tests.csproj" />
+    <Project Path="tests/DashboardTool.Plugin.SystemInfo.Tests/DashboardTool.Plugin.SystemInfo.Tests.csproj" />
+  </Folder>
+</Solution>

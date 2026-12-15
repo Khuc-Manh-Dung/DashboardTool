@@ -1,0 +1,103 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DashboardTool.Core.Helpers;
+using DashboardTool.Plugin.DiskHealth.Models;
+using DashboardTool.Plugin.DiskHealth.Services;
+using Microsoft.Win32;
+
+namespace DashboardTool.Plugin.DiskHealth.ViewModels;
+
+public sealed partial class DiskHealthViewModel : ObservableObject
+{
+    private readonly SmartctlService _smartctlService = new();
+
+    public ObservableCollection<DiskDriveHealth> Drives { get; } = [];
+
+    [ObservableProperty]
+    private DiskDriveHealth? _selectedDrive;
+
+    [ObservableProperty]
+    private string _customSmartctlPath = string.Empty;
+
+    [ObservableProperty]
+    private bool _isScanning;
+
+    [ObservableProperty]
+    private bool _hasBannerWarning;
+
+    [ObservableProperty]
+    private string _bannerWarningMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _statusMessage = "Đang kiểm tra ổ đĩa...";
+
+    public DiskHealthViewModel()
+    {
+        _ = ScanAsync();
+    }
+
+    [RelayCommand]
+    private async Task ScanAsync()
+    {
+        if (IsScanning)
+        {
+            return;
+        }
+
+        IsScanning = true;
+        StatusMessage = "Đang gọi smartctl để quét ổ đĩa...";
+
+        try
+        {
+            var result = await _smartctlService.ScanDrivesAsync(
+                string.IsNullOrWhiteSpace(CustomSmartctlPath) ? null : CustomSmartctlPath);
+
+            if (!string.IsNullOrWhiteSpace(result.SmartctlPath))
+            {
+                CustomSmartctlPath = result.SmartctlPath;
+            }
+
+            Drives.Clear();
+            foreach (var drive in result.Drives)
+            {
+                Drives.Add(drive);
+            }
+
+            SelectedDrive = Drives.FirstOrDefault();
+            HasBannerWarning = !string.IsNullOrWhiteSpace(result.WarningBanner);
+            BannerWarningMessage = result.WarningBanner ?? string.Empty;
+
+            StatusMessage = result.IsSmartctlAvailable
+                ? $"Đã phát hiện {Drives.Count} ổ đĩa (smartctl)."
+                : $"Đã phát hiện {Drives.Count} ổ đĩa (Windows Storage WMI).";
+        }
+        catch (Exception ex)
+        {
+            HasBannerWarning = true;
+            BannerWarningMessage = $"Lỗi khi quét ổ đĩa: {ex.Message}";
+            StatusMessage = "Quét ổ đĩa thất bại.";
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseSmartctl()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Chọn tệp smartctl.exe",
+            Filter = "smartctl.exe|smartctl.exe|Tệp thực thi (*.exe)|*.exe"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            CustomSmartctlPath = dialog.FileName;
+            _ = ScanAsync();
+        }
+    }
+}

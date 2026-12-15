@@ -1,0 +1,154 @@
+<UserControl x:Class="DashboardTool.Plugin.DiskHealth.Views.DiskHealthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatusMessage}"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <ui:Button Content="Làm mới"
+                           Appearance="Primary"
+                           Command="{Binding ScanCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Warning Banner -->
+        <ui:InfoBar Grid.Row="1"
+                    Title="Thông báo smartctl / Quyền Admin"
+                    Message="{Binding BannerWarningMessage}"
+                    Severity="Warning"
+                    IsOpen="{Binding HasBannerWarning}"
+                    IsClosable="False"
+                    Margin="0,0,0,12" />
+
+        <!-- Drives & SMART Details -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Drive List -->
+            <ui:Card Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               Text="Danh sách ổ đĩa"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,8" />
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Drives}"
+                             SelectedItem="{Binding SelectedDrive}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,6">
+                                    <TextBlock Text="{Binding Model}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding HealthStatus}" FontSize="12" />
+                                    <TextBlock FontSize="11"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                        <Run Text="{Binding Capacity, Mode=OneWay}" />
+                                        <Run Text=" | " />
+                                        <Run Text="{Binding TemperatureText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </ui:Card>
+
+            <!-- Selected Drive SMART Details -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Drive Summary Card -->
+                <ui:Card Grid.Row="0" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Tình trạng" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock FontSize="18" FontWeight="SemiBold">
+                                <Run Text="{Binding SelectedDrive.HealthStatus, FallbackValue=Không có, Mode=OneWay}" />
+                                <Run Text=" " />
+                                <Run Text="{Binding SelectedDrive.HealthPercentageText, FallbackValue='', Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Text="{Binding SelectedDrive.InterfaceType, StringFormat=Giao tiếp: {0}, FallbackValue=Giao tiếp: Không có}" FontSize="12" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.FirmwareVersion, StringFormat=Firmware: {0}, FallbackValue=Firmware: Không có}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Nhiệt độ" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="{Binding SelectedDrive.TemperatureText, FallbackValue=Không có}" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SelectedDrive.SerialNumber, StringFormat=Serial: {0}, FallbackValue=Serial: Không có}" FontSize="12" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.TotalHostReadsText, StringFormat=Tổng đọc: {0}, FallbackValue=Tổng đọc: Không có}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Số giờ chạy" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="{Binding SelectedDrive.PowerOnHoursText, FallbackValue=Không có}" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SelectedDrive.PowerOnCountText, StringFormat=Số lần bật: {0}, FallbackValue=Số lần bật: Không có}" FontSize="12" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.TotalHostWritesText, StringFormat=Tổng ghi: {0}, FallbackValue=Tổng ghi: Không có}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </ui:Card>
+
+                <!-- Drive Warnings -->
+                <ui:InfoBar Grid.Row="1"
+                            Title="Cảnh báo sức khỏe ổ đĩa"
+                            Message="{Binding SelectedDrive.WarningsSummary, FallbackValue=''}"
+                            Severity="Error"
+                            IsOpen="{Binding SelectedDrive.HasWarnings, FallbackValue=False}"
+                            IsClosable="False"
+                            Margin="0,0,0,12" />
+
+                <!-- SMART Table -->
+                <DataGrid Grid.Row="2"
+                          ItemsSource="{Binding SelectedDrive.Attributes}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
+                        <DataGridTextColumn Header="Thuộc tính SMART" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn x:Name="ColCurrent" Header="Hiện tại" Binding="{Binding Current}" Width="80" Visibility="Collapsed" />
+                        <DataGridTextColumn x:Name="ColWorst" Header="Tệ nhất" Binding="{Binding Worst}" Width="80" Visibility="Collapsed" />
+                        <DataGridTextColumn x:Name="ColThreshold" Header="Ngưỡng" Binding="{Binding Threshold}" Width="80" Visibility="Collapsed" />
+                        <DataGridTextColumn Header="Giá trị thô" Binding="{Binding RawValue}" Width="140" />
+                        <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

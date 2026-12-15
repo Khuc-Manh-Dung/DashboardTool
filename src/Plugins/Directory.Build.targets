@@ -1,0 +1,13 @@
+<Project>
+  <Target Name="CopyPluginToAppOutput" AfterTargets="Build">
+    <PropertyGroup>
+      <_PluginDestDir>$(MSBuildThisFileDirectory)..\DashboardTool.App\bin\$(Configuration)\net10.0-windows\Plugins\$(MSBuildProjectName)\</_PluginDestDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_PluginOutputFiles Include="$(OutputPath)**\*.*" Exclude="$(OutputPath)ref\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginOutputFiles)"
+          DestinationFiles="@(_PluginOutputFiles->'$(_PluginDestDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

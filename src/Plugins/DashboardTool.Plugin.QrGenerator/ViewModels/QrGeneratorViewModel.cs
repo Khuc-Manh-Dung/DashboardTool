@@ -1,0 +1,432 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DashboardTool.Core.Helpers;
+using DashboardTool.Plugin.QrGenerator.Models;
+using DashboardTool.Plugin.QrGenerator.Services;
+using Microsoft.Win32;
+using QRCoder;
+
+namespace DashboardTool.Plugin.QrGenerator.ViewModels;
+
+public sealed record ContentTypeOption(QrContentType Type, string DisplayName);
+public sealed record WifiSecurityOption(WifiSecurityType Security, string DisplayName);
+public sealed record EccOption(QRCodeGenerator.ECCLevel Level, string DisplayName);
+
+public sealed partial class QrGeneratorViewModel : ObservableObject
+{
+    private readonly QrRenderService _renderService = new();
+    private byte[]? _latestPngBytes;
+
+    public IReadOnlyList<ContentTypeOption> ContentTypes { get; } =
+    [
+        new(QrContentType.TextOrUrl, "Văn bản / Link"),
+        new(QrContentType.Wifi, "Wi-Fi"),
+        new(QrContentType.VCard, "Danh thiếp (vCard)"),
+        new(QrContentType.VietQr, "VietQR chuyển khoản")
+    ];
+
+    public IReadOnlyList<WifiSecurityOption> WifiSecurities { get; } =
+    [
+        new(WifiSecurityType.Wpa, "WPA / WPA2 / WPA3"),
+        new(WifiSecurityType.Wep, "WEP"),
+        new(WifiSecurityType.None, "Không mật khẩu")
+    ];
+
+    public IReadOnlyList<EccOption> EccLevels { get; } =
+    [
+        new(QRCodeGenerator.ECCLevel.L, "L (Thấp - 7%)"),
+        new(QRCodeGenerator.ECCLevel.M, "M (Trung bình - 15%)"),
+        new(QRCodeGenerator.ECCLevel.Q, "Q (Khá cao - 25%)"),
+        new(QRCodeGenerator.ECCLevel.H, "H (Cao - 30%)")
+    ];
+
+    public IReadOnlyList<BankInfo> Banks => VietQrPayloadBuilder.PopularBanks;
+
+    [ObservableProperty]
+    private ContentTypeOption _selectedContentType;
+
+    // Text / Link
+    [ObservableProperty]
+    private string _plainText = "https://example.com";
+
+    // Wi-Fi
+    [ObservableProperty]
+    private string _wifiSsid = string.Empty;
+
+    [ObservableProperty]
+    private string _wifiPassword = string.Empty;
+
+    [ObservableProperty]
+    private WifiSecurityOption _selectedWifiSecurity;
+
+    [ObservableProperty]
+    private bool _wifiHidden;
+
+    // vCard
+    [ObservableProperty]
+    private string _vCardFullName = string.Empty;
+
+    [ObservableProperty]
+    private string _vCardPhone = string.Empty;
+
+    [ObservableProperty]
+    private string _vCardEmail = string.Empty;
+
+    [ObservableProperty]
+    private string _vCardOrganization = string.Empty;
+
+    [ObservableProperty]
+    private string _vCardTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _vCardWebsite = string.Empty;
+
+    [ObservableProperty]
+    private string _vCardAddress = string.Empty;
+
+    // VietQR
+    [ObservableProperty]
+    private BankInfo? _selectedBank;
+
+    [ObservableProperty]
+    private string _vietQrBin = "970436";
+
+    [ObservableProperty]
+    private string _vietQrAccount = string.Empty;
+
+    [ObservableProperty]
+    private string _vietQrAmountText = string.Empty;
+
+    [ObservableProperty]
+    private string _vietQrDescription = string.Empty;
+
+    // Appearance
+    [ObservableProperty]
+    private int _pixelsPerModule = 12;
+
+    [ObservableProperty]
+    private string _foregroundHex = "#000000";
+
+    [ObservableProperty]
+    private string _backgroundHex = "#FFFFFF";
+
+    [ObservableProperty]
+    private EccOption _selectedEccLevel;
+
+    [ObservableProperty]
+    private string _logoPath = string.Empty;
+
+    // Preview & Status
+    [ObservableProperty]
+    private BitmapSource? _previewImage;
+
+    [ObservableProperty]
+    private string _currentPayload = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasContrastWarning;
+
+    [ObservableProperty]
+    private string _contrastWarningMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _statusMessage = "Nhập nội dung để xem trước mã QR.";
+
+    [ObservableProperty]
+    private bool _isBatchRunning;
+
+    [ObservableProperty]
+    private int _batchProgress;
+
+    [ObservableProperty]
+    private int _batchMax = 1;
+
+    public bool IsTextMode => SelectedContentType.Type == QrContentType.TextOrUrl;
+    public bool IsWifiMode => SelectedContentType.Type == QrContentType.Wifi;
+    public bool IsVCardMode => SelectedContentType.Type == QrContentType.VCard;
+    public bool IsVietQrMode => SelectedContentType.Type == QrContentType.VietQr;
+    public bool HasLogo => !string.IsNullOrWhiteSpace(LogoPath) && File.Exists(LogoPath);
+    public bool CanChooseEcc => !HasLogo;
+
+    public QrGeneratorViewModel()
+    {
+        _selectedContentType = ContentTypes[0];
+        _selectedWifiSecurity = WifiSecurities[0];
+        _selectedEccLevel = EccLevels[1]; // M
+        _selectedBank = Banks[0];
+        RefreshPreview();
+    }
+
+    partial void OnSelectedContentTypeChanged(ContentTypeOption value)
+    {
+        OnPropertyChanged(nameof(IsTextMode));
+        OnPropertyChanged(nameof(IsWifiMode));
+        OnPropertyChanged(nameof(IsVCardMode));
+        OnPropertyChanged(nameof(IsVietQrMode));
+        RefreshPreview();
+    }
+
+    partial void OnSelectedBankChanged(BankInfo? value)
+    {
+        if (value is not null)
+        {
+            VietQrBin = value.Bin;
+        }
+    }
+
+    partial void OnPlainTextChanged(string value) => RefreshPreview();
+    partial void OnWifiSsidChanged(string value) => RefreshPreview();
+    partial void OnWifiPasswordChanged(string value) => RefreshPreview();
+    partial void OnSelectedWifiSecurityChanged(WifiSecurityOption value) => RefreshPreview();
+    partial void OnWifiHiddenChanged(bool value) => RefreshPreview();
+    partial void OnVCardFullNameChanged(string value) => RefreshPreview();
+    partial void OnVCardPhoneChanged(string value) => RefreshPreview();
+    partial void OnVCardEmailChanged(string value) => RefreshPreview();
+    partial void OnVCardOrganizationChanged(string value) => RefreshPreview();
+    partial void OnVCardTitleChanged(string value) => RefreshPreview();
+    partial void OnVCardWebsiteChanged(string value) => RefreshPreview();
+    partial void OnVCardAddressChanged(string value) => RefreshPreview();
+    partial void OnVietQrBinChanged(string value) => RefreshPreview();
+    partial void OnVietQrAccountChanged(string value) => RefreshPreview();
+    partial void OnVietQrAmountTextChanged(string value) => RefreshPreview();
+    partial void OnVietQrDescriptionChanged(string value) => RefreshPreview();
+    partial void OnPixelsPerModuleChanged(int value) => RefreshPreview();
+    partial void OnForegroundHexChanged(string value) => RefreshPreview();
+    partial void OnBackgroundHexChanged(string value) => RefreshPreview();
+    partial void OnSelectedEccLevelChanged(EccOption value) => RefreshPreview();
+
+    partial void OnLogoPathChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasLogo));
+        OnPropertyChanged(nameof(CanChooseEcc));
+        if (HasLogo)
+        {
+            SelectedEccLevel = EccLevels[3]; // Auto H
+        }
+        RefreshPreview();
+    }
+
+    [RelayCommand]
+    private void SetForegroundPreset(string hex) => ForegroundHex = hex;
+
+    [RelayCommand]
+    private void BrowseLogo()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Chọn ảnh logo chèn vào giữa mã QR",
+            Filter = "Tệp ảnh|*.png;*.jpg;*.jpeg;*.webp"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            LogoPath = dialog.FileName;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearLogo() => LogoPath = string.Empty;
+
+    [RelayCommand]
+    private void SavePng()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentPayload) || _latestPngBytes is null)
+        {
+            StatusMessage = "Chưa có mã QR hợp lệ để lưu.";
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Lưu mã QR dạng PNG",
+            Filter = "Ảnh PNG (*.png)|*.png",
+            FileName = $"qr-{DateTime.Now:yyyyMMdd-HHmmss}.png"
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var outputPath = FilePathHelper.GetUniqueFilePath(dialog.FileName);
+        File.WriteAllBytes(outputPath, _latestPngBytes);
+        StatusMessage = $"Đã lưu PNG: {outputPath}";
+    }
+
+    [RelayCommand]
+    private void SaveSvg()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentPayload))
+        {
+            StatusMessage = "Chưa có mã QR hợp lệ để lưu.";
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Lưu mã QR dạng SVG",
+            Filter = "Đồ họa vector SVG (*.svg)|*.svg",
+            FileName = $"qr-{DateTime.Now:yyyyMMdd-HHmmss}.svg"
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var svg = _renderService.RenderSvg(CurrentPayload, BuildOptions());
+        var outputPath = FilePathHelper.GetUniqueFilePath(dialog.FileName);
+        File.WriteAllText(outputPath, svg, Encoding.UTF8);
+        StatusMessage = $"Đã lưu SVG: {outputPath}";
+    }
+
+    [RelayCommand]
+    private void CopyToClipboard()
+    {
+        if (PreviewImage is null)
+        {
+            StatusMessage = "Chưa có ảnh QR để copy.";
+            return;
+        }
+
+        Clipboard.SetImage(PreviewImage);
+        StatusMessage = "Đã copy ảnh mã QR vào Clipboard.";
+    }
+
+    [RelayCommand]
+    private async Task BatchGenerateFromCsvAsync()
+    {
+        if (IsBatchRunning)
+        {
+            return;
+        }
+
+        var csvDialog = new OpenFileDialog
+        {
+            Title = "Chọn tệp CSV (cột: filename,content hoặc 1 cột content)",
+            Filter = "Tệp CSV (*.csv)|*.csv|Tất cả tệp|*.*"
+        };
+
+        if (csvDialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var folderDialog = new OpenFolderDialog
+        {
+            Title = "Chọn thư mục lưu các mã QR hàng loạt"
+        };
+
+        if (folderDialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        IsBatchRunning = true;
+        BatchProgress = 0;
+        StatusMessage = "Đang tạo mã QR hàng loạt từ CSV...";
+
+        var progress = new Progress<(int Completed, int Total, string CurrentName)>(p =>
+        {
+            BatchMax = Math.Max(1, p.Total);
+            BatchProgress = p.Completed;
+            StatusMessage = $"Đang tạo {p.Completed}/{p.Total}: {p.CurrentName}.png";
+        });
+
+        try
+        {
+            var created = await _renderService.GenerateBatchFromCsvAsync(
+                csvDialog.FileName,
+                folderDialog.FolderName,
+                BuildOptions(),
+                progress);
+            StatusMessage = $"Đã tạo xong {created.Count} mã QR tại: {folderDialog.FolderName}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Lỗi tạo hàng loạt từ CSV: {ex.Message}";
+        }
+        finally
+        {
+            IsBatchRunning = false;
+        }
+    }
+
+    private void RefreshPreview()
+    {
+        var warning = ColorContrastHelper.GetScanContrastWarning(ForegroundHex, BackgroundHex);
+        HasContrastWarning = !string.IsNullOrWhiteSpace(warning);
+        ContrastWarningMessage = warning ?? string.Empty;
+
+        try
+        {
+            var payload = BuildCurrentPayload();
+            CurrentPayload = payload;
+
+            if (string.IsNullOrWhiteSpace(payload))
+            {
+                _latestPngBytes = null;
+                PreviewImage = null;
+                StatusMessage = "Vui lòng nhập đầy đủ thông tin bắt buộc để tạo mã QR.";
+                return;
+            }
+
+            var bytes = _renderService.RenderPngBytes(payload, BuildOptions());
+            _latestPngBytes = bytes;
+            PreviewImage = _renderService.BytesToBitmapSource(bytes);
+            StatusMessage = HasLogo
+                ? "Xem trước sẵn sàng (tự động dùng mức sửa lỗi H do có chèn logo)."
+                : "Xem trước sẵn sàng.";
+        }
+        catch (Exception ex)
+        {
+            _latestPngBytes = null;
+            PreviewImage = null;
+            CurrentPayload = string.Empty;
+            StatusMessage = ex.Message;
+        }
+    }
+
+    private string BuildCurrentPayload()
+    {
+        return SelectedContentType.Type switch
+        {
+            QrContentType.TextOrUrl => QrPayloadBuilder.BuildTextPayload(PlainText),
+            QrContentType.Wifi => string.IsNullOrWhiteSpace(WifiSsid)
+                ? string.Empty
+                : QrPayloadBuilder.BuildWifiPayload(WifiSsid, WifiPassword, SelectedWifiSecurity.Security, WifiHidden),
+            QrContentType.VCard => string.IsNullOrWhiteSpace(VCardFullName)
+                ? string.Empty
+                : QrPayloadBuilder.BuildVCardPayload(VCardFullName, VCardPhone, VCardEmail, VCardOrganization, VCardTitle, VCardWebsite, VCardAddress),
+            QrContentType.VietQr => BuildVietQrFromInputs(),
+            _ => string.Empty
+        };
+    }
+
+    private string BuildVietQrFromInputs()
+    {
+        if (string.IsNullOrWhiteSpace(VietQrBin) || string.IsNullOrWhiteSpace(VietQrAccount))
+        {
+            return string.Empty;
+        }
+
+        decimal? amount = null;
+        if (!string.IsNullOrWhiteSpace(VietQrAmountText))
+        {
+            var cleanAmount = VietQrAmountText.Replace(",", "").Replace(".", "").Trim();
+            if (decimal.TryParse(cleanAmount, out var parsed) && parsed > 0)
+            {
+                amount = parsed;
+            }
+        }
+
+        return VietQrPayloadBuilder.BuildPayload(VietQrBin, VietQrAccount, amount, VietQrDescription);
+    }
+
+    private QrGenerationOptions BuildOptions() =>
+        new(PixelsPerModule, ForegroundHex, BackgroundHex, SelectedEccLevel.Level, HasLogo ? LogoPath : null);
+}

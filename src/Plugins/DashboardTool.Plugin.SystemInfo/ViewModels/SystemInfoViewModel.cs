@@ -1,0 +1,152 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DashboardTool.Core.Helpers;
+using DashboardTool.Plugin.SystemInfo.Models;
+using DashboardTool.Plugin.SystemInfo.Services;
+using Microsoft.Win32;
+
+namespace DashboardTool.Plugin.SystemInfo.ViewModels;
+
+public sealed partial class SystemInfoViewModel : ObservableObject
+{
+    private readonly HardwareInfoService _hardwareService = new();
+    private SystemInfoSnapshot? _latestSnapshot;
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    [ObservableProperty]
+    private bool _hasWarning;
+
+    [ObservableProperty]
+    private string _warningMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _statusMessage = "Đang chuẩn bị đọc thông tin phần cứng...";
+
+    [ObservableProperty]
+    private string _operatingSystem = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _machineName = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _cpuName = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _cpuDetails = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _cpuTemperature = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _motherboardText = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _biosText = SystemInfoFormatter.UnavailableText;
+
+    [ObservableProperty]
+    private string _totalRamText = SystemInfoFormatter.UnavailableText;
+
+    public ObservableCollection<RamModuleInfo> RamModules { get; } = [];
+    public ObservableCollection<GpuInfo> Gpus { get; } = [];
+    public ObservableCollection<TemperatureSensorItem> Temperatures { get; } = [];
+
+    public SystemInfoViewModel()
+    {
+        _ = RefreshAsync();
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        if (IsLoading)
+        {
+            return;
+        }
+
+        IsLoading = true;
+        StatusMessage = "Đang quét thông tin phần cứng...";
+
+        try
+        {
+            var snapshot = await _hardwareService.CollectAsync();
+            _latestSnapshot = snapshot;
+
+            OperatingSystem = snapshot.OperatingSystem;
+            MachineName = snapshot.MachineName;
+            CpuName = snapshot.Cpu.Name;
+            CpuDetails = $"{snapshot.Cpu.Manufacturer} | {snapshot.Cpu.CoresAndThreads} | {snapshot.Cpu.MaxClockMhz}";
+            CpuTemperature = snapshot.Cpu.Temperature;
+            MotherboardText = $"{snapshot.Motherboard.Manufacturer} - {snapshot.Motherboard.Product}";
+            BiosText = snapshot.Motherboard.BiosVersion;
+            TotalRamText = snapshot.TotalRam;
+
+            RamModules.Clear();
+            foreach (var ram in snapshot.RamModules)
+            {
+                RamModules.Add(ram);
+            }
+
+            Gpus.Clear();
+            foreach (var gpu in snapshot.Gpus)
+            {
+                Gpus.Add(gpu);
+            }
+
+            Temperatures.Clear();
+            foreach (var temp in snapshot.Temperatures)
+            {
+                Temperatures.Add(temp);
+            }
+
+            HasWarning = !string.IsNullOrWhiteSpace(snapshot.SensorWarningMessage);
+            WarningMessage = snapshot.SensorWarningMessage ?? string.Empty;
+            StatusMessage = $"Cập nhật lúc {snapshot.CollectedAt:HH:mm:ss}.";
+        }
+        catch (Exception ex)
+        {
+            HasWarning = true;
+            WarningMessage = $"Không thể đọc đầy đủ thông tin máy: {ex.Message}";
+            StatusMessage = "Quét phần cứng gặp lỗi.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ExportReport()
+    {
+        if (_latestSnapshot is null)
+        {
+            StatusMessage = "Chưa có dữ liệu để xuất báo cáo.";
+            return;
+        }
+
+        var safeMachineName = string.Concat(
+            _latestSnapshot.MachineName.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Xuất báo cáo thông tin máy",
+            Filter = "Tệp văn bản (*.txt)|*.txt",
+            FileName = $"system-report-{safeMachineName}-{DateTime.Now:yyyyMMdd-HHmmss}.txt"
+        };
+
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var outputPath = FilePathHelper.GetUniqueFilePath(dialog.FileName);
+        var content = SystemInfoFormatter.BuildTextReport(_latestSnapshot);
+        File.WriteAllText(outputPath, content, Encoding.UTF8);
+        StatusMessage = $"Đã xuất báo cáo: {outputPath}";
+    }
+}

@@ -1,0 +1,13 @@
+## .NET / Visual Studio / Rider
+bin/
+obj/
+artifacts/
+.vs/
+.idea/
+*.user
+*.suo
+*.cache
+*.log
+
+## Root launcher (built locally from scripts/Launcher.cs)
+DashboardTool.exe

@@ -1,0 +1,166 @@
+<UserControl x:Class="DashboardTool.Plugin.ImageConverter.Views.ImageConverterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             AllowDrop="True"
+             DragOver="OnDragOver"
+             Drop="OnDrop">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Drop Zone & File Actions -->
+        <ui:Card Grid.Row="0" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="24" Margin="0,0,12,0" />
+                    <StackPanel>
+                        <TextBlock Text="Kéo thả tệp ảnh hoặc thư mục vào đây"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Hỗ trợ đầu vào: JPG, PNG, WebP, HEIC (không ghi đè file gốc)"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ui:Button Content="Chọn ảnh"
+                               Appearance="Primary"
+                               Command="{Binding AddFilesCommand}"
+                               Margin="0,0,8,0" />
+                    <ui:Button Content="Chọn thư mục"
+                               Command="{Binding AddFolderCommand}"
+                               Margin="0,0,8,0" />
+                    <ui:Button Content="Xóa danh sách"
+                               Command="{Binding ClearListCommand}" />
+                </StackPanel>
+            </Grid>
+        </ui:Card>
+
+        <!-- Conversion Settings -->
+        <ui:Card Grid.Row="1" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Column 1: Format & Quality -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Định dạng đầu ra" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ComboBox ItemsSource="{Binding AvailableFormats}"
+                              SelectedItem="{Binding SelectedFormat}"
+                              DisplayMemberPath="DisplayName"
+                              Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,4">
+                        <TextBlock Text="Chất lượng ảnh" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Quality, StringFormat={}{0}%}"
+                                   HorizontalAlignment="Right"
+                                   FontWeight="SemiBold" />
+                    </Grid>
+                    <Slider Minimum="1"
+                            Maximum="100"
+                            Value="{Binding Quality}"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="False" />
+                </StackPanel>
+
+                <!-- Column 2: Resize -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Đổi kích thước" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ComboBox ItemsSource="{Binding AvailableResizeModes}"
+                              SelectedItem="{Binding SelectedResizeMode}"
+                              DisplayMemberPath="DisplayName"
+                              Margin="0,0,0,12" />
+
+                    <Grid IsEnabled="{Binding IsResizeEnabled}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Grid.Column="0"
+                                    PlaceholderText="Rộng (px)"
+                                    Text="{Binding TargetWidthText, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox Grid.Column="2"
+                                    PlaceholderText="Cao (px)"
+                                    Text="{Binding TargetHeightText, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Column 3: Output Folder -->
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="Thư mục lưu đầu ra" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ui:TextBox PlaceholderText="Mặc định: cùng thư mục ảnh gốc"
+                                Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Content="Chọn thư mục..."
+                                   Command="{Binding BrowseOutputFolderCommand}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="Mặc định"
+                                   Command="{Binding ClearOutputFolderCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </ui:Card>
+
+        <!-- File List -->
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Files}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Margin="0,0,0,12">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Tên tệp" Binding="{Binding FileName}" Width="200" />
+                <DataGridTextColumn Header="Đường dẫn nguồn" Binding="{Binding InputPath}" Width="*" />
+                <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="160" />
+                <DataGridTextColumn Header="Tệp đầu ra" Binding="{Binding OutputPath}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Progress & Action Bar -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="{Binding StatusMessage}"
+                           FontSize="12"
+                           Margin="0,0,0,6" />
+                <ProgressBar Minimum="0"
+                             Maximum="{Binding ProgressMax}"
+                             Value="{Binding ProgressValue}"
+                             Height="8" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:Button Content="Hủy"
+                           Command="{Binding CancelConversionCommand}"
+                           IsEnabled="{Binding IsProcessing}"
+                           Margin="0,0,8,0" />
+                <ui:Button Content="Bắt đầu chuyển đổi"
+                           Appearance="Primary"
+                           Command="{Binding StartConversionCommand}"
+                           IsEnabled="{Binding CanStart}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
