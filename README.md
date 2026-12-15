@@ -2,6 +2,11 @@
 
 **Dashboard Tool** là bộ công cụ tiện ích hằng ngày dành cho Windows, giao diện Fluent (hỗ trợ chế độ Sáng/Tối), chạy hoàn toàn **offline** trên máy cá nhân.
 
+## Tải về & Cài đặt
+
+- **Tải bộ cài đặt trực tiếp (Windows 10/11 64-bit)**: [DashboardTool-Setup-win-x64-1.0.0.exe](https://github.com/Khuc-Manh-Dung/DashboardTool/releases/latest/download/DashboardTool-Setup-win-x64-1.0.0.exe)
+- **Xem tất cả phiên bản**: [GitHub Releases](https://github.com/Khuc-Manh-Dung/DashboardTool/releases/latest)
+
 ## Các công cụ hiện có
 
 ### 1. Thông tin máy
