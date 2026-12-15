@@ -29,6 +29,7 @@
                         <TextBlock Text="Văn bản hoặc đường dẫn (hỗ trợ tiếng Việt UTF-8)" FontWeight="SemiBold" Margin="0,0,0,6" />
                         <ui:TextBox PlaceholderText="Nhập văn bản hoặc https://..."
                                     Text="{Binding PlainText, UpdateSourceTrigger=PropertyChanged}"
+                                    InputMethod.IsInputMethodEnabled="True"
                                     AcceptsReturn="True"
                                     MinHeight="90"
                                     TextWrapping="Wrap" />

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/DashboardTool.App/DashboardTool.App.csproj" />
     <Project Path="src/DashboardTool.Core/DashboardTool.Core.csproj" />
+    <Project Path="src/DashboardTool.HardwareHelper/DashboardTool.HardwareHelper.csproj" />
   </Folder>
   <Folder Name="/src/Plugins/">
     <Project Path="src/Plugins/DashboardTool.Plugin.DiskHealth/DashboardTool.Plugin.DiskHealth.csproj" />

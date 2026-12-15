@@ -25,10 +25,15 @@
   <Target Name="CopyPluginsToPublish" AfterTargets="Publish">
     <ItemGroup>
       <_PublishedPluginFiles Include="$(MSBuildProjectDirectory)\bin\$(Configuration)\net10.0-windows\Plugins\**\*.*" />
+      <_PublishedHelperFiles Include="$(MSBuildProjectDirectory)\bin\$(Configuration)\net10.0-windows\HardwareHelper\**\*.*" />
     </ItemGroup>
     <Copy SourceFiles="@(_PublishedPluginFiles)"
           DestinationFiles="@(_PublishedPluginFiles->'$(PublishDir)Plugins\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true"
           Condition="'@(_PublishedPluginFiles)' != ''" />
+    <Copy SourceFiles="@(_PublishedHelperFiles)"
+          DestinationFiles="@(_PublishedHelperFiles->'$(PublishDir)HardwareHelper\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_PublishedHelperFiles)' != ''" />
   </Target>
 </Project>

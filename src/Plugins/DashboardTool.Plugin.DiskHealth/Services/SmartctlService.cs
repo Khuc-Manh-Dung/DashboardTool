@@ -78,6 +78,26 @@ public sealed class SmartctlService
                 Drives: fallbackDrives);
         }
 
+        if (!isAdmin && AdminHelper.ResolveHardwareHelperPath() is not null)
+        {
+            var helperJson = await HardwareHelperClient.SendRequestAsync(
+                new { command = "smartctl", smartctlPath },
+                cancellationToken);
+            if (!string.IsNullOrWhiteSpace(helperJson))
+            {
+                var elevatedDrives = ParseHelperSmartctlJson(helperJson);
+                if (elevatedDrives.Count > 0)
+                {
+                    return new DiskScanResult(
+                        IsSmartctlAvailable: true,
+                        SmartctlPath: smartctlPath,
+                        IsAdministrator: true,
+                        WarningBanner: null,
+                        Drives: elevatedDrives);
+                }
+            }
+        }
+
         var scanOutput = await RunProcessAsync(smartctlPath, "--scan --json", cancellationToken);
         var devices = SmartctlJsonParser.ParseScanDevices(scanOutput);
 
@@ -306,6 +326,34 @@ public sealed class SmartctlService
 
     private static string Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? SmartctlJsonParser.UnavailableText : value.Trim();
+
+    private static List<DiskDriveHealth> ParseHelperSmartctlJson(string json)
+    {
+        var drives = new List<DiskDriveHealth>();
+        try
+        {
+            var results = System.Text.Json.JsonSerializer.Deserialize<List<HelperSmartctlResult>>(json) ?? [];
+            foreach (var r in results)
+            {
+                try
+                {
+                    drives.Add(SmartctlJsonParser.ParseDriveInfo(r.DeviceName, r.RawJson));
+                }
+                catch
+                {
+                    // Skip unparseable device JSON
+                }
+            }
+        }
+        catch
+        {
+            // Ignore malformed helper JSON
+        }
+
+        return drives;
+    }
+
+    private sealed record HelperSmartctlResult(string DeviceName, string RawJson);
 
     private static async Task<string> RunProcessAsync(string fileName, string arguments, CancellationToken cancellationToken)
     {

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Security.Principal;
 
 namespace DashboardTool.Core.Helpers;
@@ -9,6 +10,11 @@ namespace DashboardTool.Core.Helpers;
 /// </summary>
 public static class AdminHelper
 {
+    public static string? ResolveHardwareHelperPath()
+    {
+        var candidate = Path.Combine(AppContext.BaseDirectory, "HardwareHelper", "DashboardTool.HardwareHelper.exe");
+        return File.Exists(candidate) ? candidate : null;
+    }
     public static bool IsRunAsAdmin()
     {
         using var identity = WindowsIdentity.GetCurrent();

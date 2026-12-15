@@ -1,4 +1,7 @@
+using System.Diagnostics;
+using System.IO;
 using System.Management;
+using System.Text.Json;
 using DashboardTool.Core.Helpers;
 using DashboardTool.Plugin.SystemInfo.Models;
 using LibreHardwareMonitor.Hardware;
@@ -48,9 +51,23 @@ public sealed class HardwareInfoService
         var gpuTemps = new Dictionary<string, float?>(StringComparer.OrdinalIgnoreCase);
         string? sensorError = null;
 
+        var usedHelper = false;
         try
         {
-            (cpuTemp, gpuTemps, temperatures) = ReadSensorsWithLibreHardwareMonitor();
+            if (!isAdmin && AdminHelper.ResolveHardwareHelperPath() is not null)
+            {
+                var helperJson = HardwareHelperClient.SendRequestAsync(new { command = "system-info" }, cancellationToken)
+                    .GetAwaiter().GetResult();
+                if (!string.IsNullOrWhiteSpace(helperJson))
+                {
+                    (cpuTemp, gpuTemps, temperatures) = ParseHelperSensors(helperJson);
+                    usedHelper = true;
+                }
+            }
+            else
+            {
+                (cpuTemp, gpuTemps, temperatures) = ReadSensorsWithLibreHardwareMonitor();
+            }
         }
         catch (Exception ex)
         {
@@ -100,7 +117,7 @@ public sealed class HardwareInfoService
             })
             .ToList();
 
-        var warning = BuildWarningMessage(isAdmin, isPawnIo, temperatures.Count, sensorError);
+        var warning = BuildWarningMessage(isAdmin || usedHelper, isPawnIo, temperatures.Count, sensorError);
 
         return new SystemInfoSnapshot(
             DateTime.Now,
@@ -140,6 +157,42 @@ public sealed class HardwareInfoService
 
         return null;
     }
+
+    private static (float? CpuTemp, Dictionary<string, float?> GpuTemps, List<TemperatureSensorItem> AllTemps)
+        ParseHelperSensors(string json)
+    {
+        var items = JsonSerializer.Deserialize<List<HelperSensorDto>>(json) ?? [];
+
+        float? cpuTemp = null;
+        var gpuTemps = new Dictionary<string, float?>(StringComparer.OrdinalIgnoreCase);
+        var allTemps = new List<TemperatureSensorItem>();
+
+        foreach (var item in items)
+        {
+            if (float.IsNaN(item.Value) || item.Value <= 0f || item.Value > 150f || IsStaticThresholdSensor(item.SensorName))
+            {
+                continue;
+            }
+
+            allTemps.Add(new TemperatureSensorItem(
+                SystemInfoFormatter.Normalize(item.HardwareName),
+                SystemInfoFormatter.Normalize(item.SensorName),
+                SystemInfoFormatter.FormatTemperature(item.Value)));
+
+            if (item.HardwareType.Equals("Cpu", StringComparison.OrdinalIgnoreCase) && cpuTemp is null)
+            {
+                cpuTemp = item.Value;
+            }
+            else if (item.HardwareType.StartsWith("Gpu", StringComparison.OrdinalIgnoreCase))
+            {
+                gpuTemps.TryAdd(item.HardwareName, item.Value);
+            }
+        }
+
+        return (cpuTemp, gpuTemps, allTemps);
+    }
+
+    private sealed record HelperSensorDto(string HardwareType, string HardwareName, string SensorName, float Value);
 
     private static (float? CpuTemp, Dictionary<string, float?> GpuTemps, List<TemperatureSensorItem> AllTemps)
         ReadSensorsWithLibreHardwareMonitor()
