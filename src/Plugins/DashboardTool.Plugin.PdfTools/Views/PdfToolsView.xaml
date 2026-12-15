@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <StackPanel MaxWidth="720" HorizontalAlignment="Left">
-        <ui:InfoBar Title="Không tìm thấy Microsoft Word"
+        <ui:InfoBar Title="Microsoft Word Not Found"
                     Message="{Binding WordUnavailableMessage}"
                     Severity="Warning"
                     IsOpen="{Binding IsWordMissing}"
@@ -12,12 +12,12 @@
 
         <ui:Card Margin="0,0,0,12">
             <StackPanel>
-                <TextBlock Text="{Binding ProviderName, StringFormat=Bộ chuyển đổi hiện tại: {0}}"
+                <TextBlock Text="{Binding ProviderName, StringFormat=Active Converter: {0}}"
                            FontSize="12"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            Margin="0,0,0,12" />
 
-                <TextBlock Text="Tệp PDF nguồn" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock Text="Source PDF File" FontWeight="SemiBold" Margin="0,0,0,6" />
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -25,14 +25,14 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0"
-                                PlaceholderText="Chọn tệp .pdf..."
+                                PlaceholderText="Select .pdf file..."
                                 Text="{Binding WordInputPdf, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button Grid.Column="2"
-                               Content="Chọn PDF..."
+                               Content="Select PDF..."
                                Command="{Binding BrowseWordInputPdfCommand}" />
                 </Grid>
 
-                <TextBlock Text="Tệp Word đầu ra (.docx)" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock Text="Output Word File (.docx)" FontWeight="SemiBold" Margin="0,0,0,6" />
                 <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -40,14 +40,14 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0"
-                                PlaceholderText="Mặc định: cùng thư mục PDF nguồn (không ghi đè)"
+                                PlaceholderText="Default: same folder as source PDF (no overwrite)"
                                 Text="{Binding WordOutputDocx, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button Grid.Column="2"
-                               Content="Lưu tại..."
+                               Content="Save As..."
                                Command="{Binding BrowseWordOutputDocxCommand}" />
                 </Grid>
 
-                <ui:Button Content="Chuyển sang Word"
+                <ui:Button Content="Convert to Word"
                            Appearance="Primary"
                            Command="{Binding ConvertToWordCommand}" />
             </StackPanel>

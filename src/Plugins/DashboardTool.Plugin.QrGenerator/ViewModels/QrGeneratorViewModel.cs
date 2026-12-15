@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DashboardTool.Core.Helpers;
@@ -19,6 +20,7 @@ public sealed record EccOption(QRCodeGenerator.ECCLevel Level, string DisplayNam
 public sealed partial class QrGeneratorViewModel : ObservableObject
 {
     private readonly QrRenderService _renderService = new();
+    private readonly DispatcherTimer _previewDebounceTimer;
     private byte[]? _latestPngBytes;
 
     public IReadOnlyList<ContentTypeOption> ContentTypes { get; } =
@@ -158,7 +160,22 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
         _selectedWifiSecurity = WifiSecurities[0];
         _selectedEccLevel = EccLevels[1]; // M
         _selectedBank = Banks[0];
+        _previewDebounceTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(150)
+        };
+        _previewDebounceTimer.Tick += (_, _) =>
+        {
+            _previewDebounceTimer.Stop();
+            RefreshPreview();
+        };
         RefreshPreview();
+    }
+
+    private void SchedulePreviewRefresh()
+    {
+        _previewDebounceTimer.Stop();
+        _previewDebounceTimer.Start();
     }
 
     partial void OnSelectedContentTypeChanged(ContentTypeOption value)
@@ -178,26 +195,26 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
         }
     }
 
-    partial void OnPlainTextChanged(string value) => RefreshPreview();
-    partial void OnWifiSsidChanged(string value) => RefreshPreview();
-    partial void OnWifiPasswordChanged(string value) => RefreshPreview();
-    partial void OnSelectedWifiSecurityChanged(WifiSecurityOption value) => RefreshPreview();
-    partial void OnWifiHiddenChanged(bool value) => RefreshPreview();
-    partial void OnVCardFullNameChanged(string value) => RefreshPreview();
-    partial void OnVCardPhoneChanged(string value) => RefreshPreview();
-    partial void OnVCardEmailChanged(string value) => RefreshPreview();
-    partial void OnVCardOrganizationChanged(string value) => RefreshPreview();
-    partial void OnVCardTitleChanged(string value) => RefreshPreview();
-    partial void OnVCardWebsiteChanged(string value) => RefreshPreview();
-    partial void OnVCardAddressChanged(string value) => RefreshPreview();
-    partial void OnVietQrBinChanged(string value) => RefreshPreview();
-    partial void OnVietQrAccountChanged(string value) => RefreshPreview();
-    partial void OnVietQrAmountTextChanged(string value) => RefreshPreview();
-    partial void OnVietQrDescriptionChanged(string value) => RefreshPreview();
-    partial void OnPixelsPerModuleChanged(int value) => RefreshPreview();
-    partial void OnForegroundHexChanged(string value) => RefreshPreview();
-    partial void OnBackgroundHexChanged(string value) => RefreshPreview();
-    partial void OnSelectedEccLevelChanged(EccOption value) => RefreshPreview();
+    partial void OnPlainTextChanged(string value) => SchedulePreviewRefresh();
+    partial void OnWifiSsidChanged(string value) => SchedulePreviewRefresh();
+    partial void OnWifiPasswordChanged(string value) => SchedulePreviewRefresh();
+    partial void OnSelectedWifiSecurityChanged(WifiSecurityOption value) => SchedulePreviewRefresh();
+    partial void OnWifiHiddenChanged(bool value) => SchedulePreviewRefresh();
+    partial void OnVCardFullNameChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVCardPhoneChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVCardEmailChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVCardOrganizationChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVCardTitleChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVCardWebsiteChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVCardAddressChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVietQrBinChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVietQrAccountChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVietQrAmountTextChanged(string value) => SchedulePreviewRefresh();
+    partial void OnVietQrDescriptionChanged(string value) => SchedulePreviewRefresh();
+    partial void OnPixelsPerModuleChanged(int value) => SchedulePreviewRefresh();
+    partial void OnForegroundHexChanged(string value) => SchedulePreviewRefresh();
+    partial void OnBackgroundHexChanged(string value) => SchedulePreviewRefresh();
+    partial void OnSelectedEccLevelChanged(EccOption value) => SchedulePreviewRefresh();
 
     partial void OnLogoPathChanged(string value)
     {

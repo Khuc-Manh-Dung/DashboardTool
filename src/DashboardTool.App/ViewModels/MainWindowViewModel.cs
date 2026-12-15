@@ -43,10 +43,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private object? _currentContent;
 
     [ObservableProperty]
-    private string _currentTitle = "Trang chủ";
+    private string _currentTitle = "Home";
 
     [ObservableProperty]
-    private string _currentSubtitle = "Chọn một công cụ ở menu bên trái để bắt đầu";
+    private string _currentSubtitle = "Select a tool from the left menu to get started";
 
     [ObservableProperty]
     private bool _isHomeActive = true;
@@ -86,8 +86,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SelectedTool = null;
         IsHomeActive = true;
         IsSettingsActive = false;
-        CurrentTitle = "Trang chủ";
-        CurrentSubtitle = $"Đã nạp {TotalToolCount} công cụ từ thư mục Plugins";
+        CurrentTitle = "Home";
+        CurrentSubtitle = $"Loaded {TotalToolCount} tools from Plugins folder";
         CurrentContent = new HomeView { DataContext = this };
     }
 
@@ -97,8 +97,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         SelectedTool = null;
         IsHomeActive = false;
         IsSettingsActive = true;
-        CurrentTitle = "Cài đặt";
-        CurrentSubtitle = "Tùy chỉnh giao diện và xem nhật ký hoạt động";
+        CurrentTitle = "Settings";
+        CurrentSubtitle = "Customize appearance and view activity logs";
         _settingsViewModel.RefreshLogsCommand.Execute(null);
         CurrentContent = new SettingsView { DataContext = _settingsViewModel };
     }
@@ -165,8 +165,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         return new InfoBar
         {
-            Title = $"Không thể mở công cụ \"{toolName}\"",
-            Message = $"Chi tiết lỗi: {errorMessage}",
+            Title = $"Unable to open tool \"{toolName}\"",
+            Message = $"Error details: {errorMessage}",
             Severity = InfoBarSeverity.Error,
             IsOpen = true,
             IsClosable = false,

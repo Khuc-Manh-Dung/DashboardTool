@@ -8,9 +8,9 @@ public sealed class PdfToolsPlugin : ITool
 {
     public string Id => "pdf-tools";
     public string Name => "PDF to Word";
-    public string Category => "Hình ảnh & Tài liệu";
+    public string Category => "Images & Documents";
     public string Icon => "DocumentPdf24";
-    public string Description => "Chuyển đổi PDF sang Word (.docx) qua Microsoft Word nếu máy có cài đặt.";
+    public string Description => "Convert PDF to Word (.docx) using Microsoft Word or built-in offline mode.";
 
     public FrameworkElement CreateView() => new PdfToolsView();
 }

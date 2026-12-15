@@ -4,14 +4,14 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <ui:InfoBar Title="Chào mừng đến với Dashboard Tool"
-                        Message="Bộ công cụ tiện ích hằng ngày chạy offline trên máy cá nhân. Bạn có thể thêm công cụ mới bằng cách chép DLL plugin vào thư mục Plugins."
+            <ui:InfoBar Title="Welcome to Dashboard Tool"
+                        Message="Offline daily utility suite for Windows. You can add new tools by placing plugin DLLs into the Plugins folder."
                         Severity="Informational"
                         IsOpen="True"
                         IsClosable="False"
                         Margin="0,0,0,20" />
 
-            <TextBlock Text="Danh sách công cụ hiện có"
+            <TextBlock Text="Available Tools"
                        FontSize="16"
                        FontWeight="SemiBold"
                        Margin="0,0,0,12" />

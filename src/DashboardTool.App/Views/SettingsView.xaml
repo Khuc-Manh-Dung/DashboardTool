@@ -12,21 +12,21 @@
         <ui:CardControl Grid.Row="0" Margin="0,0,0,12">
             <ui:CardControl.Header>
                 <StackPanel>
-                    <TextBlock Text="Chế độ giao diện tối" FontWeight="SemiBold" />
-                    <TextBlock Text="Chuyển đổi giữa giao diện Sáng và Tối (Fluent)"
+                    <TextBlock Text="Dark Mode" FontWeight="SemiBold" />
+                    <TextBlock Text="Switch between Light and Dark Fluent themes"
                                FontSize="12"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </ui:CardControl.Header>
             <ui:ToggleSwitch IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
-                             OnContent="Tối"
-                             OffContent="Sáng" />
+                             OnContent="Dark"
+                             OffContent="Light" />
         </ui:CardControl>
 
         <ui:CardControl Grid.Row="1" Margin="0,0,0,12">
             <ui:CardControl.Header>
                 <StackPanel>
-                    <TextBlock Text="Tệp nhật ký (Log)" FontWeight="SemiBold" />
+                    <TextBlock Text="Log File" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding LogFilePath}"
                                FontSize="12"
                                TextTrimming="CharacterEllipsis"
@@ -34,10 +34,10 @@
                 </StackPanel>
             </ui:CardControl.Header>
             <StackPanel Orientation="Horizontal">
-                <ui:Button Content="Làm mới"
+                <ui:Button Content="Refresh"
                            Command="{Binding RefreshLogsCommand}"
                            Margin="0,0,8,0" />
-                <ui:Button Content="Mở thư mục"
+                <ui:Button Content="Open Folder"
                            Appearance="Primary"
                            Command="{Binding OpenLogFolderCommand}" />
             </StackPanel>
@@ -50,7 +50,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0"
-                           Text="Nhật ký gần đây"
+                           Text="Recent Logs"
                            FontWeight="SemiBold"
                            Margin="0,0,0,8" />
                 <TextBox Grid.Row="1"

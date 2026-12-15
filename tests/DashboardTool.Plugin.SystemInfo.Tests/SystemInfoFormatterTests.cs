@@ -7,9 +7,9 @@ namespace DashboardTool.Plugin.SystemInfo.Tests;
 public sealed class SystemInfoFormatterTests
 {
     [Theory]
-    [InlineData(null, "Không có")]
-    [InlineData("", "Không có")]
-    [InlineData("   ", "Không có")]
+    [InlineData(null, "N/A")]
+    [InlineData("", "N/A")]
+    [InlineData("   ", "N/A")]
     [InlineData("  AMD Ryzen 7  ", "AMD Ryzen 7")]
     public void Normalize_HandlesMissingAndValidValues(string? input, string expected)
     {
@@ -19,8 +19,8 @@ public sealed class SystemInfoFormatterTests
     [Fact]
     public void FormatBytesToGb_ReturnsUnavailableForZeroOrNull()
     {
-        Assert.Equal("Không có", SystemInfoFormatter.FormatBytesToGb(null));
-        Assert.Equal("Không có", SystemInfoFormatter.FormatBytesToGb(0));
+        Assert.Equal("N/A", SystemInfoFormatter.FormatBytesToGb(null));
+        Assert.Equal("N/A", SystemInfoFormatter.FormatBytesToGb(0));
         Assert.Equal("16.00 GB", SystemInfoFormatter.FormatBytesToGb(16UL * 1024 * 1024 * 1024));
     }
 
@@ -45,7 +45,7 @@ public sealed class SystemInfoFormatterTests
 
         Assert.Contains("PC-TEST", report);
         Assert.Contains("Intel Core i5", report);
-        Assert.Contains("Nhiệt độ     : Không có", report);
-        Assert.Contains("[GPU]\r\n  Không có", report);
+        Assert.Contains("Nhiệt độ     : N/A", report);
+        Assert.Contains("[GPU]\r\n  N/A", report);
     }
 }

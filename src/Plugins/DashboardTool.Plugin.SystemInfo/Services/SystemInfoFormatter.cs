@@ -9,7 +9,7 @@ namespace DashboardTool.Plugin.SystemInfo.Services;
 /// </summary>
 public static class SystemInfoFormatter
 {
-    public const string UnavailableText = "Không có";
+    public const string UnavailableText = "N/A";
 
     public static string Normalize(string? value)
     {

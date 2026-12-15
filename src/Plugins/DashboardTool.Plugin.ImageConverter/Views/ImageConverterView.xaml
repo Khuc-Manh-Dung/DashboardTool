@@ -24,23 +24,23 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="24" Margin="0,0,12,0" />
                     <StackPanel>
-                        <TextBlock Text="Kéo thả tệp ảnh hoặc thư mục vào đây"
+                        <TextBlock Text="Drag and drop image files or folders here"
                                    FontWeight="SemiBold" />
-                        <TextBlock Text="Hỗ trợ đầu vào: JPG, PNG, WebP, HEIC (không ghi đè file gốc)"
+                        <TextBlock Text="Supported inputs: JPG, PNG, WebP, HEIC (never overwrites original files)"
                                    FontSize="12"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <ui:Button Content="Chọn ảnh"
+                    <ui:Button Content="Select Images"
                                Appearance="Primary"
                                Command="{Binding AddFilesCommand}"
                                Margin="0,0,8,0" />
-                    <ui:Button Content="Chọn thư mục"
+                    <ui:Button Content="Select Folder"
                                Command="{Binding AddFolderCommand}"
                                Margin="0,0,8,0" />
-                    <ui:Button Content="Xóa danh sách"
+                    <ui:Button Content="Clear List"
                                Command="{Binding ClearListCommand}" />
                 </StackPanel>
             </Grid>
@@ -59,14 +59,14 @@
 
                 <!-- Column 1: Format & Quality -->
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Định dạng đầu ra" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock Text="Output Format" FontWeight="SemiBold" Margin="0,0,0,6" />
                     <ComboBox ItemsSource="{Binding AvailableFormats}"
                               SelectedItem="{Binding SelectedFormat}"
                               DisplayMemberPath="DisplayName"
                               Margin="0,0,0,12" />
 
                     <Grid Margin="0,0,0,4">
-                        <TextBlock Text="Chất lượng ảnh" FontWeight="SemiBold" />
+                        <TextBlock Text="Image Quality" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding Quality, StringFormat={}{0}%}"
                                    HorizontalAlignment="Right"
                                    FontWeight="SemiBold" />
@@ -80,7 +80,7 @@
 
                 <!-- Column 2: Resize -->
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Đổi kích thước" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock Text="Resize" FontWeight="SemiBold" Margin="0,0,0,6" />
                     <ComboBox ItemsSource="{Binding AvailableResizeModes}"
                               SelectedItem="{Binding SelectedResizeMode}"
                               DisplayMemberPath="DisplayName"
@@ -93,25 +93,25 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <ui:TextBox Grid.Column="0"
-                                    PlaceholderText="Rộng (px)"
+                                    PlaceholderText="Width (px)"
                                     Text="{Binding TargetWidthText, UpdateSourceTrigger=PropertyChanged}" />
                         <ui:TextBox Grid.Column="2"
-                                    PlaceholderText="Cao (px)"
+                                    PlaceholderText="Height (px)"
                                     Text="{Binding TargetHeightText, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
                 </StackPanel>
 
                 <!-- Column 3: Output Folder -->
                 <StackPanel Grid.Column="4">
-                    <TextBlock Text="Thư mục lưu đầu ra" FontWeight="SemiBold" Margin="0,0,0,6" />
-                    <ui:TextBox PlaceholderText="Mặc định: cùng thư mục ảnh gốc"
+                    <TextBlock Text="Output Folder" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ui:TextBox PlaceholderText="Default: same folder as source image"
                                 Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"
                                 Margin="0,0,0,8" />
                     <StackPanel Orientation="Horizontal">
-                        <ui:Button Content="Chọn thư mục..."
+                        <ui:Button Content="Browse..."
                                    Command="{Binding BrowseOutputFolderCommand}"
                                    Margin="0,0,8,0" />
-                        <ui:Button Content="Mặc định"
+                        <ui:Button Content="Default"
                                    Command="{Binding ClearOutputFolderCommand}" />
                     </StackPanel>
                 </StackPanel>
@@ -127,10 +127,10 @@
                   GridLinesVisibility="Horizontal"
                   Margin="0,0,0,12">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Tên tệp" Binding="{Binding FileName}" Width="200" />
-                <DataGridTextColumn Header="Đường dẫn nguồn" Binding="{Binding InputPath}" Width="*" />
-                <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="160" />
-                <DataGridTextColumn Header="Tệp đầu ra" Binding="{Binding OutputPath}" Width="*" />
+                <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="200" />
+                <DataGridTextColumn Header="Source Path" Binding="{Binding InputPath}" Width="*" />
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="160" />
+                <DataGridTextColumn Header="Output File" Binding="{Binding OutputPath}" Width="*" />
             </DataGrid.Columns>
         </DataGrid>
 
@@ -152,11 +152,11 @@
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <ui:Button Content="Hủy"
+                <ui:Button Content="Cancel"
                            Command="{Binding CancelConversionCommand}"
                            IsEnabled="{Binding IsProcessing}"
                            Margin="0,0,8,0" />
-                <ui:Button Content="Bắt đầu chuyển đổi"
+                <ui:Button Content="Start Conversion"
                            Appearance="Primary"
                            Command="{Binding StartConversionCommand}"
                            IsEnabled="{Binding CanStart}" />

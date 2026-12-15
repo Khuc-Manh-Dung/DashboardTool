@@ -15,7 +15,7 @@
                 <!-- Content Type Selector -->
                 <ui:Card Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Loại nội dung mã QR" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="QR Content Type" FontWeight="SemiBold" Margin="0,0,0,6" />
                         <ComboBox ItemsSource="{Binding ContentTypes}"
                                   SelectedItem="{Binding SelectedContentType}"
                                   DisplayMemberPath="DisplayName" />
@@ -208,7 +208,7 @@
             </Grid.RowDefinitions>
 
             <ui:InfoBar Grid.Row="0"
-                        Title="Cảnh báo độ tương phản"
+                        Title="Contrast Warning"
                         Message="{Binding ContrastWarningMessage}"
                         Severity="Warning"
                         IsOpen="{Binding HasContrastWarning}"
@@ -246,10 +246,10 @@
 
             <StackPanel Grid.Row="3">
                 <WrapPanel Margin="0,0,0,8">
-                    <ui:Button Content="Lưu PNG..." Appearance="Primary" Command="{Binding SavePngCommand}" Margin="0,0,8,8" />
-                    <ui:Button Content="Lưu SVG..." Command="{Binding SaveSvgCommand}" Margin="0,0,8,8" />
-                    <ui:Button Content="Copy ảnh" Command="{Binding CopyToClipboardCommand}" Margin="0,0,8,8" />
-                    <ui:Button Content="Tạo hàng loạt từ CSV..." Command="{Binding BatchGenerateFromCsvCommand}" Margin="0,0,0,8" />
+                    <ui:Button Content="Save PNG..." Appearance="Primary" Command="{Binding SavePngCommand}" Margin="0,0,8,8" />
+                    <ui:Button Content="Save SVG..." Command="{Binding SaveSvgCommand}" Margin="0,0,8,8" />
+                    <ui:Button Content="Copy Image" Command="{Binding CopyToClipboardCommand}" Margin="0,0,8,8" />
+                    <ui:Button Content="Batch from CSV..." Command="{Binding BatchGenerateFromCsvCommand}" Margin="0,0,0,8" />
                 </WrapPanel>
                 <ProgressBar Minimum="0"
                              Maximum="{Binding BatchMax}"

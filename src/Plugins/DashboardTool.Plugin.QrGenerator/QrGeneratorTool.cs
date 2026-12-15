@@ -7,10 +7,10 @@ namespace DashboardTool.Plugin.QrGenerator;
 public sealed class QrGeneratorTool : ITool
 {
     public string Id => "qr-generator";
-    public string Name => "Tạo mã QR";
-    public string Category => "Hình ảnh & Tài liệu";
+    public string Name => "QR Generator";
+    public string Category => "Images & Documents";
     public string Icon => "QrCode24";
-    public string Description => "Tạo mã QR (Văn bản, Wi-Fi, vCard, VietQR) offline, chèn logo, xuất PNG/SVG và tạo hàng loạt từ CSV.";
+    public string Description => "Generate QR codes offline (Text, Wi-Fi, vCard, VietQR), add logo, export PNG/SVG and batch CSV.";
 
     public FrameworkElement CreateView() => new QrGeneratorView();
 }
