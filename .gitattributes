@@ -1,3 +1,0 @@
-.agents/** linguist-detectable=false
-*.py linguist-detectable=false
-docs/** linguist-documentation
