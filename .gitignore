@@ -11,3 +11,6 @@ artifacts/
 
 ## Root launcher (built locally from scripts/Launcher.cs)
 DashboardTool.exe
+
+.agents/
+skills-lock.json
