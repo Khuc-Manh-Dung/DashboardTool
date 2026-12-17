@@ -13,6 +13,7 @@ namespace DashboardTool.Plugin.DiskHealth.ViewModels;
 public sealed partial class DiskHealthViewModel : ObservableObject
 {
     private readonly SmartctlService _smartctlService = new();
+    private bool _isRefreshingTemperatures;
 
     public string RefreshText => AppLanguageManager.T("Refresh", "Làm mới");
     public string NoticeTitle => AppLanguageManager.T("smartctl / Driver Notice", "Thông báo smartctl / Driver");
@@ -91,6 +92,59 @@ public sealed partial class DiskHealthViewModel : ObservableObject
         finally
         {
             IsScanning = false;
+        }
+    }
+
+    public async Task RefreshTemperaturesAsync()
+    {
+        if (IsScanning || _isRefreshingTemperatures || Drives.Count == 0)
+        {
+            return;
+        }
+
+        _isRefreshingTemperatures = true;
+        try
+        {
+            var result = await _smartctlService.ScanDrivesAsync(
+                string.IsNullOrWhiteSpace(CustomSmartctlPath) ? null : CustomSmartctlPath);
+
+            var selectedDeviceName = SelectedDrive?.DeviceName;
+
+            for (var i = 0; i < Drives.Count; i++)
+            {
+                var current = Drives[i];
+                var updated = result.Drives.FirstOrDefault(d =>
+                    string.Equals(d.DeviceName, current.DeviceName, StringComparison.OrdinalIgnoreCase));
+
+                if (updated is null)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(current.TemperatureText, updated.TemperatureText, StringComparison.Ordinal)
+                    || current.TemperatureCelsius != updated.TemperatureCelsius)
+                {
+                    var patched = current with
+                    {
+                        TemperatureText = updated.TemperatureText,
+                        TemperatureCelsius = updated.TemperatureCelsius
+                    };
+                    Drives[i] = patched;
+
+                    if (string.Equals(selectedDeviceName, current.DeviceName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        SelectedDrive = patched;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Ignore transient polling errors during live refresh
+        }
+        finally
+        {
+            _isRefreshingTemperatures = false;
         }
     }
 

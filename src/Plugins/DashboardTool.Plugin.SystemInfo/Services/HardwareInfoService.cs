@@ -9,6 +9,11 @@ using Microsoft.Win32;
 
 namespace DashboardTool.Plugin.SystemInfo.Services;
 
+public sealed record LiveTemperatureSnapshot(
+    string CpuTemperature,
+    IReadOnlyList<string> GpuTemperatures,
+    IReadOnlyList<TemperatureSensorItem> Temperatures);
+
 /// <summary>
 /// Reads hardware specifications via WMI and sensor temperatures via LibreHardwareMonitorLib.
 /// </summary>
@@ -17,6 +22,19 @@ public sealed class HardwareInfoService
     public Task<SystemInfoSnapshot> CollectAsync(CancellationToken cancellationToken = default)
     {
         return Task.Run(() => CollectInternal(cancellationToken), cancellationToken);
+    }
+
+    public Task<LiveTemperatureSnapshot> CollectTemperaturesAsync(
+        IReadOnlyList<GpuInfo> existingGpus,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.Run(() =>
+        {
+            var isAdmin = AdminHelper.IsRunAsAdmin();
+            var (cpuTempText, gpuTempTexts, temperatures, _, _) =
+                CollectLiveTemperaturesInternal(isAdmin, existingGpus, cancellationToken);
+            return new LiveTemperatureSnapshot(cpuTempText, gpuTempTexts, temperatures);
+        }, cancellationToken);
     }
 
     public static bool IsPawnIoInstalled()
@@ -46,12 +64,55 @@ public sealed class HardwareInfoService
 
         cancellationToken.ThrowIfCancellationRequested();
 
+        var (cpuTempText, gpuTempTexts, temperatures, usedHelper, sensorError) =
+            CollectLiveTemperaturesInternal(isAdmin, gpusBase, cancellationToken);
+
+        var cpu = cpuBase with
+        {
+            Temperature = cpuTempText
+        };
+
+        var gpus = gpusBase
+            .Select((g, index) => g with
+            {
+                Temperature = index < gpuTempTexts.Count ? gpuTempTexts[index] : SystemInfoFormatter.UnavailableText
+            })
+            .ToList();
+
+        var warning = BuildWarningMessage(isAdmin || usedHelper, isPawnIo, temperatures.Count, sensorError);
+
+        return new SystemInfoSnapshot(
+            DateTime.Now,
+            isAdmin,
+            isPawnIo,
+            warning,
+            osName,
+            machineName,
+            cpu,
+            motherboard,
+            totalRam,
+            ramModules,
+            gpus,
+            temperatures);
+    }
+
+    private static (
+        string CpuTempText,
+        IReadOnlyList<string> GpuTempTexts,
+        List<TemperatureSensorItem> Temperatures,
+        bool UsedHelper,
+        string? SensorError)
+        CollectLiveTemperaturesInternal(
+            bool isAdmin,
+            IReadOnlyList<GpuInfo> gpusBase,
+            CancellationToken cancellationToken)
+    {
         var temperatures = new List<TemperatureSensorItem>();
         float? cpuTemp = null;
         var gpuTemps = new Dictionary<string, float?>(StringComparer.OrdinalIgnoreCase);
         string? sensorError = null;
-
         var usedHelper = false;
+
         try
         {
             if (!isAdmin && AdminHelper.ResolveHardwareHelperPath() is not null)
@@ -88,14 +149,14 @@ public sealed class HardwareInfoService
             }
         }
 
-        var cpu = cpuBase with
-        {
-            Temperature = SystemInfoFormatter.FormatTemperature(cpuTemp)
-        };
+        var hasUnmatchedNvidia = gpusBase.Any(g =>
+            g.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) &&
+            !gpuTemps.Any(kv => IsGpuNameMatch(g.Name, kv.Key)));
+        var nvidiaTemps = hasUnmatchedNvidia
+            ? ReadNvidiaSmiTemperatures()
+            : new Dictionary<string, float?>();
 
-        var nvidiaTemps = ReadNvidiaSmiTemperatures();
-
-        var gpus = gpusBase
+        var gpuTempTexts = gpusBase
             .Select(g =>
             {
                 var matchedTemp = gpuTemps
@@ -114,25 +175,11 @@ public sealed class HardwareInfoService
                         .Value ?? (nvidiaTemps.Count == 1 ? nvidiaTemps.Values.First() : null);
                 }
 
-                return g with { Temperature = SystemInfoFormatter.FormatTemperature(matchedTemp) };
+                return SystemInfoFormatter.FormatTemperature(matchedTemp);
             })
             .ToList();
 
-        var warning = BuildWarningMessage(isAdmin || usedHelper, isPawnIo, temperatures.Count, sensorError);
-
-        return new SystemInfoSnapshot(
-            DateTime.Now,
-            isAdmin,
-            isPawnIo,
-            warning,
-            osName,
-            machineName,
-            cpu,
-            motherboard,
-            totalRam,
-            ramModules,
-            gpus,
-            temperatures);
+        return (SystemInfoFormatter.FormatTemperature(cpuTemp), gpuTempTexts, temperatures, usedHelper, sensorError);
     }
 
     private static string? BuildWarningMessage(

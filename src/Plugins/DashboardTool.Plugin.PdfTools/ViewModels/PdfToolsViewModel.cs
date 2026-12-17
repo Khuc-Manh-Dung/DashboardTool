@@ -52,7 +52,8 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     private static IPdfToWordConverter CreateDefaultConverter()
     {
         var wordCom = new WordComPdfToWordConverter();
-        return wordCom.IsAvailable ? wordCom : new PdfPigPdfToWordConverter();
+        IPdfToWordConverter textConverter = wordCom.IsAvailable ? wordCom : new PdfPigPdfToWordConverter();
+        return new SmartPdfToWordConverter(textConverter, new OcrPdfToWordConverter());
     }
 
     public PdfToolsViewModel(IPdfToWordConverter pdfToWordConverter)

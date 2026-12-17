@@ -16,6 +16,7 @@ public sealed partial class SystemInfoViewModel : ObservableObject
 {
     private readonly HardwareInfoService _hardwareService = new();
     private SystemInfoSnapshot? _latestSnapshot;
+    private bool _isRefreshingTemperatures;
 
     [ObservableProperty]
     private bool _isLoading;
@@ -134,6 +135,66 @@ public sealed partial class SystemInfoViewModel : ObservableObject
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    public async Task RefreshTemperaturesAsync()
+    {
+        if (IsLoading || _isRefreshingTemperatures || _latestSnapshot is null)
+        {
+            return;
+        }
+
+        _isRefreshingTemperatures = true;
+        try
+        {
+            var currentGpus = Gpus.ToList();
+            var live = await _hardwareService.CollectTemperaturesAsync(currentGpus);
+
+            if (!string.Equals(CpuTemperature, live.CpuTemperature, StringComparison.Ordinal))
+            {
+                CpuTemperature = live.CpuTemperature;
+            }
+
+            for (var i = 0; i < Gpus.Count && i < live.GpuTemperatures.Count; i++)
+            {
+                var nextTemp = live.GpuTemperatures[i];
+                if (!string.Equals(Gpus[i].Temperature, nextTemp, StringComparison.Ordinal))
+                {
+                    Gpus[i] = Gpus[i] with { Temperature = nextTemp };
+                }
+            }
+
+            if (Temperatures.Count == live.Temperatures.Count)
+            {
+                for (var i = 0; i < live.Temperatures.Count; i++)
+                {
+                    var next = live.Temperatures[i];
+                    var existing = Temperatures[i];
+                    if (!string.Equals(existing.HardwareName, next.HardwareName, StringComparison.Ordinal)
+                        || !string.Equals(existing.SensorName, next.SensorName, StringComparison.Ordinal)
+                        || !string.Equals(existing.ValueText, next.ValueText, StringComparison.Ordinal))
+                    {
+                        Temperatures[i] = next;
+                    }
+                }
+            }
+            else
+            {
+                Temperatures.Clear();
+                foreach (var temp in live.Temperatures)
+                {
+                    Temperatures.Add(temp);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore transient polling errors during live refresh
+        }
+        finally
+        {
+            _isRefreshingTemperatures = false;
         }
     }
 
