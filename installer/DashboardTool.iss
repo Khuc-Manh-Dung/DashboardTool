@@ -12,18 +12,20 @@ AppId={{8D7C9D3A-3E1F-4B94-9D4A-8C5F12B3E401}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={localappdata}\Programs\DashboardTool
+DefaultDirName={autopf}\DashboardTool
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir=..\artifacts\installer
 OutputBaseFilename=DashboardTool-Setup-win-x64-{#MyAppVersion}
 SetupIconFile=..\src\DashboardTool.App\Assets\app.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
+UninstallDisplayName={#MyAppName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
