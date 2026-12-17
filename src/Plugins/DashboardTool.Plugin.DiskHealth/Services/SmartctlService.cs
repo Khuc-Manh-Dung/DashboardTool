@@ -124,21 +124,28 @@ public sealed class SmartctlService
             }
         }
 
-        string? warning = null;
-        if (!isAdmin)
+        if (drives.Count == 0)
         {
-            warning = "Ứng dụng chưa chạy với quyền Admin. Một số ổ đĩa (đặc biệt NVMe/RAID) cần quyền Admin để smartctl đọc đầy đủ bảng SMART.";
-        }
-        else if (drives.Count == 0)
-        {
-            warning = "smartctl không phát hiện được ổ đĩa nào hỗ trợ SMART.";
+            var fallbackDrives = await Task.Run(ReadViaWindowsStorageWmi, cancellationToken);
+            var fallbackWarning = isAdmin
+                ? "smartctl không phát hiện được ổ đĩa hỗ trợ SMART (có thể do RAID/VMD hoặc ổ ảo): đang dùng dữ liệu cơ bản từ Windows Storage WMI."
+                : "smartctl không đọc được ổ đĩa ở quyền hiện tại: đang dùng Windows Storage WMI. Hãy chạy với quyền Admin để đọc đầy đủ bảng SMART.";
+
+            return new DiskScanResult(
+                IsSmartctlAvailable: false,
+                SmartctlPath: smartctlPath,
+                IsAdministrator: isAdmin,
+                WarningBanner: fallbackWarning,
+                Drives: fallbackDrives);
         }
 
         return new DiskScanResult(
             IsSmartctlAvailable: true,
             SmartctlPath: smartctlPath,
             IsAdministrator: isAdmin,
-            WarningBanner: warning,
+            WarningBanner: isAdmin
+                ? null
+                : "Ứng dụng chưa chạy với quyền Admin. Một số ổ đĩa (đặc biệt NVMe/RAID) cần quyền Admin để smartctl đọc đầy đủ bảng SMART.",
             Drives: drives);
     }
 
