@@ -57,8 +57,8 @@ internal static class Program
 
         // Allow non-elevated DashboardTool.App user to connect to this elevated pipe
         var pipeSecurity = new PipeSecurity();
-        var usersSid = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
-        pipeSecurity.AddAccessRule(new PipeAccessRule(usersSid, PipeAccessRights.ReadWrite, AccessControlType.Allow));
+        var authSid = new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null);
+        pipeSecurity.AddAccessRule(new PipeAccessRule(authSid, PipeAccessRights.ReadWrite, AccessControlType.Allow));
         var adminSid = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
         pipeSecurity.AddAccessRule(new PipeAccessRule(adminSid, PipeAccessRights.FullControl, AccessControlType.Allow));
 

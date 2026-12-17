@@ -5,6 +5,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DashboardTool.Core.Helpers;
+using DashboardTool.Core.Services;
 using DashboardTool.Plugin.SystemInfo.Models;
 using DashboardTool.Plugin.SystemInfo.Services;
 using Microsoft.Win32;
@@ -51,6 +52,22 @@ public sealed partial class SystemInfoViewModel : ObservableObject
 
     [ObservableProperty]
     private string _totalRamText = SystemInfoFormatter.UnavailableText;
+
+    public string RefreshText => AppLanguageManager.T("Refresh", "Làm mới");
+    public string ExportReportText => AppLanguageManager.T("Export .txt Report", "Xuất báo cáo .txt");
+    public string NoticeTitle => AppLanguageManager.T("Hardware & Sensor Notice", "Lưu ý phần cứng & cảm biến");
+    public string MotherboardTitle => AppLanguageManager.T("Motherboard & System", "Mainboard & Hệ thống");
+    public string GpuTitle => AppLanguageManager.T("GPU (Graphics)", "GPU (Đồ họa)");
+    public string TempsTitle => AppLanguageManager.T("Temperature Sensors", "Cảm biến nhiệt độ");
+    public string SlotHeader => AppLanguageManager.T("Slot", "Khe cắm");
+    public string CapacityHeader => AppLanguageManager.T("Capacity", "Dung lượng");
+    public string SpeedHeader => AppLanguageManager.T("Speed", "Tốc độ");
+    public string ManufacturerHeader => AppLanguageManager.T("Manufacturer", "Hãng sản xuất");
+    public string GpuNameHeader => AppLanguageManager.T("GPU Name", "Tên GPU");
+    public string TempHeader => AppLanguageManager.T("Temperature", "Nhiệt độ");
+    public string HardwareHeader => AppLanguageManager.T("Hardware", "Phần cứng");
+    public string SensorHeader => AppLanguageManager.T("Sensor", "Cảm biến");
+    public string ValueHeader => AppLanguageManager.T("Value", "Giá trị");
 
     public ObservableCollection<RamModuleInfo> RamModules { get; } = [];
     public ObservableCollection<GpuInfo> Gpus { get; } = [];

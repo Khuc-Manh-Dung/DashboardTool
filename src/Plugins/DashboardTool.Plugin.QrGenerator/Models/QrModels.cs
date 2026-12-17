@@ -17,6 +17,18 @@ public enum WifiSecurityType
     None
 }
 
+public enum QrVisualStyle
+{
+    Square,
+    Dots,
+    Rounded,
+    Fluid,
+    ClassicEyesDots,
+    Diamond,
+    HorizontalBars,
+    Gradient
+}
+
 public sealed record BankInfo(string Code, string Name, string Bin)
 {
     public string DisplayName => $"{Code} - {Name} ({Bin})";
@@ -27,4 +39,5 @@ public sealed record QrGenerationOptions(
     string ForegroundHex,
     string BackgroundHex,
     QRCodeGenerator.ECCLevel EccLevel,
-    string? LogoPath);
+    string? LogoPath,
+    QrVisualStyle Style = QrVisualStyle.Square);

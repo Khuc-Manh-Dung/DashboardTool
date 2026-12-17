@@ -7,6 +7,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Light" />
                 <ui:ControlsDictionary />
+                <ResourceDictionary Source="pack://application:,,,/DashboardTool.App;component/Themes/LiquidGlass.Light.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/DashboardTool.App;component/Themes/LiquidGlass.Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

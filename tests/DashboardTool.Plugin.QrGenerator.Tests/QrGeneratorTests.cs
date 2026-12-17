@@ -93,6 +93,23 @@ public sealed class QrGeneratorTests : IDisposable
         Assert.All(files, f => Assert.True(File.Exists(f)));
     }
 
+    [Theory]
+    [InlineData(QrVisualStyle.Square)]
+    [InlineData(QrVisualStyle.Dots)]
+    [InlineData(QrVisualStyle.Diamond)]
+    [InlineData(QrVisualStyle.Fluid)]
+    public void QrRenderService_SupportsAllVisualStylesForPngAndSvg(QrVisualStyle style)
+    {
+        var renderService = new QrRenderService();
+        var options = new QrGenerationOptions(10, "#000000", "#FFFFFF", QRCodeGenerator.ECCLevel.M, null, style);
+
+        var png = renderService.RenderPngBytes("https://example.com", options);
+        var svg = renderService.RenderSvg("https://example.com", options);
+
+        Assert.NotEmpty(png);
+        Assert.Contains("<svg", svg);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

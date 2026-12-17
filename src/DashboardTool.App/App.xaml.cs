@@ -6,6 +6,7 @@ using DashboardTool.App.ViewModels;
 using DashboardTool.App.Views;
 using DashboardTool.Core.Interfaces;
 using DashboardTool.Core.Logging;
+using DashboardTool.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DashboardTool.App;
@@ -27,6 +28,8 @@ public partial class App : Application
 
         var settingsService = _serviceProvider.GetRequiredService<AppSettingsService>();
         var savedSettings = settingsService.Load();
+
+        AppLanguageManager.SetLanguageCode(savedSettings.Language);
 
         var themeService = _serviceProvider.GetRequiredService<ThemeService>();
         themeService.ApplyTheme(isDark: savedSettings.IsDarkTheme);

@@ -15,8 +15,10 @@ public sealed class AppSettingsServiceTests : IDisposable
 
         Assert.False(service.Load().IsDarkTheme);
 
-        service.Save(new AppSettings(IsDarkTheme: true));
-        Assert.True(service.Load().IsDarkTheme);
+        service.Save(new AppSettings(IsDarkTheme: true, Language: "vi"));
+        var loaded = service.Load();
+        Assert.True(loaded.IsDarkTheme);
+        Assert.Equal("vi", loaded.Language);
     }
 
     public void Dispose()

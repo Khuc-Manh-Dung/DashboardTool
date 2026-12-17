@@ -37,14 +37,21 @@ public sealed partial class ImageFileItem : ObservableObject
     public string FileName { get; }
 
     [ObservableProperty]
-    private string _status = "Chờ xử lý";
+    private TargetImageFormat _selectedFormat = TargetImageFormat.Png;
 
     [ObservableProperty]
+    private string _status = "Pending";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOutputFile))]
     private string _outputPath = string.Empty;
 
-    public ImageFileItem(string inputPath)
+    public bool HasOutputFile => !string.IsNullOrWhiteSpace(OutputPath);
+
+    public ImageFileItem(string inputPath, TargetImageFormat defaultFormat = TargetImageFormat.Png)
     {
         InputPath = inputPath;
         FileName = System.IO.Path.GetFileName(inputPath);
+        _selectedFormat = defaultFormat;
     }
 }

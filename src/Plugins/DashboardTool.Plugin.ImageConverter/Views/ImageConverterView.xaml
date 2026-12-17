@@ -1,4 +1,5 @@
 <UserControl x:Class="DashboardTool.Plugin.ImageConverter.Views.ImageConverterView"
+             x:Name="RootControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -8,12 +9,11 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Drop Zone & File Actions -->
+        <!-- Row 0: Frosted Drop Zone & File Selection Buttons -->
         <ui:Card Grid.Row="0" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -22,145 +22,174 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="24" Margin="0,0,12,0" />
-                    <StackPanel>
-                        <TextBlock Text="Drag and drop image files or folders here"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="Supported inputs: JPG, PNG, WebP, HEIC (never overwrites original files)"
+                    <Border Width="42" Height="42" CornerRadius="12"
+                            Background="{DynamicResource Glass.IconBadgeBrush}"
+                            BorderBrush="{DynamicResource Glass.IconBadgeBorderBrush}"
+                            BorderThickness="1" Margin="0,0,14,0">
+                        <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="20"
+                                       Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DropTitle}"
+                                   FontWeight="SemiBold"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding DropSubtitle}"
                                    FontSize="12"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                   Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                                   Margin="0,2,0,0" />
                     </StackPanel>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <ui:Button Content="Select Images"
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Content="{Binding SelectImagesText}"
                                Appearance="Primary"
                                Command="{Binding AddFilesCommand}"
                                Margin="0,0,8,0" />
-                    <ui:Button Content="Select Folder"
+                    <ui:Button Content="{Binding SelectFolderText}"
                                Command="{Binding AddFolderCommand}"
                                Margin="0,0,8,0" />
-                    <ui:Button Content="Clear List"
+                    <ui:Button Content="{Binding ClearListText}"
                                Command="{Binding ClearListCommand}" />
                 </StackPanel>
             </Grid>
         </ui:Card>
 
-        <!-- Conversion Settings -->
-        <ui:Card Grid.Row="1" Margin="0,0,0,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Column 1: Format & Quality -->
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Output Format" FontWeight="SemiBold" Margin="0,0,0,6" />
-                    <ComboBox ItemsSource="{Binding AvailableFormats}"
-                              SelectedItem="{Binding SelectedFormat}"
-                              DisplayMemberPath="DisplayName"
-                              Margin="0,0,0,12" />
-
-                    <Grid Margin="0,0,0,4">
-                        <TextBlock Text="Image Quality" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding Quality, StringFormat={}{0}%}"
-                                   HorizontalAlignment="Right"
-                                   FontWeight="SemiBold" />
-                    </Grid>
-                    <Slider Minimum="1"
-                            Maximum="100"
-                            Value="{Binding Quality}"
-                            TickFrequency="5"
-                            IsSnapToTickEnabled="False" />
-                </StackPanel>
-
-                <!-- Column 2: Resize -->
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="Resize" FontWeight="SemiBold" Margin="0,0,0,6" />
-                    <ComboBox ItemsSource="{Binding AvailableResizeModes}"
-                              SelectedItem="{Binding SelectedResizeMode}"
-                              DisplayMemberPath="DisplayName"
-                              Margin="0,0,0,12" />
-
-                    <Grid IsEnabled="{Binding IsResizeEnabled}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <ui:TextBox Grid.Column="0"
-                                    PlaceholderText="Width (px)"
-                                    Text="{Binding TargetWidthText, UpdateSourceTrigger=PropertyChanged}" />
-                        <ui:TextBox Grid.Column="2"
-                                    PlaceholderText="Height (px)"
-                                    Text="{Binding TargetHeightText, UpdateSourceTrigger=PropertyChanged}" />
-                    </Grid>
-                </StackPanel>
-
-                <!-- Column 3: Output Folder -->
-                <StackPanel Grid.Column="4">
-                    <TextBlock Text="Output Folder" FontWeight="SemiBold" Margin="0,0,0,6" />
-                    <ui:TextBox PlaceholderText="Default: same folder as source image"
-                                Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"
-                                Margin="0,0,0,8" />
-                    <StackPanel Orientation="Horizontal">
-                        <ui:Button Content="Browse..."
-                                   Command="{Binding BrowseOutputFolderCommand}"
-                                   Margin="0,0,8,0" />
-                        <ui:Button Content="Default"
-                                   Command="{Binding ClearOutputFolderCommand}" />
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
+        <!-- Row 1: Glass Image List -->
+        <ui:Card Grid.Row="1" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="14" Margin="0,0,0,12">
+            <DataGrid ItemsSource="{Binding Files}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" IsReadOnly="True" Width="1.3*" />
+                    <DataGridTemplateColumn Header="Output Format" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox ItemsSource="{Binding DataContext.ItemFormatChoices, ElementName=RootControl}"
+                                          SelectedItem="{Binding SelectedFormat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Margin="2" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" IsReadOnly="True" Width="110" />
+                    <DataGridTextColumn Header="Output File" Binding="{Binding OutputPath}" IsReadOnly="True" Width="1.7*" />
+                    <DataGridTemplateColumn Header="Actions" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="2">
+                                    <ui:Button Appearance="Primary"
+                                               Padding="7,5"
+                                               Margin="0,0,4,0"
+                                               ToolTip="Convert this image"
+                                               Command="{Binding DataContext.ConvertSingleItemCommand, ElementName=RootControl}"
+                                               CommandParameter="{Binding}">
+                                        <ui:SymbolIcon Symbol="Play24" FontSize="14" />
+                                    </ui:Button>
+                                    <ui:Button Padding="7,5"
+                                               Margin="0,0,4,0"
+                                               ToolTip="Open converted image"
+                                               IsEnabled="{Binding HasOutputFile}"
+                                               Command="{Binding DataContext.OpenOutputFileCommand, ElementName=RootControl}"
+                                               CommandParameter="{Binding OutputPath}">
+                                        <ui:SymbolIcon Symbol="Open24" FontSize="14" />
+                                    </ui:Button>
+                                    <ui:Button Padding="7,5"
+                                               Margin="0,0,4,0"
+                                               ToolTip="Open containing folder"
+                                               IsEnabled="{Binding HasOutputFile}"
+                                               Command="{Binding DataContext.OpenContainingFolderCommand, ElementName=RootControl}"
+                                               CommandParameter="{Binding OutputPath}">
+                                        <ui:SymbolIcon Symbol="Folder24" FontSize="14" />
+                                    </ui:Button>
+                                    <ui:Button Padding="7,5"
+                                               ToolTip="Remove from list"
+                                               Command="{Binding DataContext.RemoveItemCommand, ElementName=RootControl}"
+                                               CommandParameter="{Binding}">
+                                        <ui:SymbolIcon Symbol="Delete24" FontSize="14" />
+                                    </ui:Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
         </ui:Card>
 
-        <!-- File List -->
-        <DataGrid Grid.Row="2"
-                  ItemsSource="{Binding Files}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  Margin="0,0,0,12">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="200" />
-                <DataGridTextColumn Header="Source Path" Binding="{Binding InputPath}" Width="*" />
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="160" />
-                <DataGridTextColumn Header="Output File" Binding="{Binding OutputPath}" Width="*" />
-            </DataGrid.Columns>
-        </DataGrid>
+        <!-- Row 2: Output Folder, Convert All & Progress -->
+        <ui:Card Grid.Row="2">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-        <!-- Progress & Action Bar -->
-        <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="{Binding StatusMessage}"
-                           FontSize="12"
-                           Margin="0,0,0,6" />
-                <ProgressBar Minimum="0"
-                             Maximum="{Binding ProgressMax}"
-                             Value="{Binding ProgressValue}"
-                             Height="8" />
-            </StackPanel>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding ConvertAllFormatLabel}" Style="{StaticResource Glass.FieldLabelTextStyle}" />
+                        <ComboBox ItemsSource="{Binding AvailableFormats}"
+                                  SelectedItem="{Binding SelectedFormat}"
+                                  DisplayMemberPath="DisplayName" />
+                    </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <ui:Button Content="Cancel"
-                           Command="{Binding CancelConversionCommand}"
-                           IsEnabled="{Binding IsProcessing}"
-                           Margin="0,0,8,0" />
-                <ui:Button Content="Start Conversion"
-                           Appearance="Primary"
-                           Command="{Binding StartConversionCommand}"
-                           IsEnabled="{Binding CanStart}" />
-            </StackPanel>
-        </Grid>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding OutputFolderLabel}" Style="{StaticResource Glass.FieldLabelTextStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0"
+                                        Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                            <ui:Button Grid.Column="2"
+                                       Content="{Binding BrowseText}"
+                                       Command="{Binding BrowseOutputFolderCommand}" />
+                            <ui:Button Grid.Column="4"
+                                       Content="{Binding DefaultText}"
+                                       Command="{Binding ResetOutputToDownloadsCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                                   Margin="0,0,0,6" />
+                        <ProgressBar Minimum="0"
+                                     Maximum="{Binding ProgressMax}"
+                                     Value="{Binding ProgressValue}"
+                                     Height="6" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Content="{Binding CancelText}"
+                                   Command="{Binding CancelConversionCommand}"
+                                   IsEnabled="{Binding IsProcessing}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="{Binding ConvertAllText}"
+                                   Appearance="Primary"
+                                   Command="{Binding StartConversionCommand}"
+                                   IsEnabled="{Binding CanStart}" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </ui:Card>
     </Grid>
 </UserControl>

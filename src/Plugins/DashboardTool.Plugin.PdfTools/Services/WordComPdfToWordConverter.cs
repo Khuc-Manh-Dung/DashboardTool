@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using DashboardTool.Core.Helpers;
 using DashboardTool.Plugin.PdfTools.Interfaces;
+using Microsoft.Win32;
 
 namespace DashboardTool.Plugin.PdfTools.Services;
 
@@ -59,6 +60,8 @@ public sealed class WordComPdfToWordConverter : IPdfToWordConverter
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
+                SuppressPdfReflowWarningInRegistry();
 
                 wordApp = Activator.CreateInstance(wordType)
                     ?? throw new InvalidOperationException("Không thể khởi tạo Microsoft Word.");
@@ -121,5 +124,31 @@ public sealed class WordComPdfToWordConverter : IPdfToWordConverter
         thread.Start();
 
         return tcs.Task;
+    }
+
+    private static void SuppressPdfReflowWarningInRegistry()
+    {
+        try
+        {
+            using var officeKey = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Office");
+            if (officeKey is not null)
+            {
+                foreach (var versionSubKey in officeKey.GetSubKeyNames())
+                {
+                    if (!char.IsDigit(versionSubKey[0]))
+                    {
+                        continue;
+                    }
+
+                    using var wordOptions = Registry.CurrentUser.CreateSubKey(
+                        $@"Software\Microsoft\Office\{versionSubKey}\Word\Options");
+                    wordOptions?.SetValue("DisableConvertPdfWarning", 1, RegistryValueKind.DWord);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore registry failure; Word will still convert normally
+        }
     }
 }

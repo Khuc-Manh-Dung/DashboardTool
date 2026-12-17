@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DashboardTool.Core.Helpers;
+using DashboardTool.Core.Services;
 using DashboardTool.Plugin.QrGenerator.Models;
 using DashboardTool.Plugin.QrGenerator.Services;
 using Microsoft.Win32;
@@ -16,6 +17,7 @@ namespace DashboardTool.Plugin.QrGenerator.ViewModels;
 public sealed record ContentTypeOption(QrContentType Type, string DisplayName);
 public sealed record WifiSecurityOption(WifiSecurityType Security, string DisplayName);
 public sealed record EccOption(QRCodeGenerator.ECCLevel Level, string DisplayName);
+public sealed record QrStyleOption(QrVisualStyle Style, string DisplayName);
 
 public sealed partial class QrGeneratorViewModel : ObservableObject
 {
@@ -25,11 +27,45 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
 
     public IReadOnlyList<ContentTypeOption> ContentTypes { get; } =
     [
-        new(QrContentType.TextOrUrl, "Văn bản / Link"),
+        new(QrContentType.TextOrUrl, AppLanguageManager.T("Text / Link", "Văn bản / Link")),
         new(QrContentType.Wifi, "Wi-Fi"),
-        new(QrContentType.VCard, "Danh thiếp (vCard)"),
-        new(QrContentType.VietQr, "VietQR chuyển khoản")
+        new(QrContentType.VCard, AppLanguageManager.T("Contact Card (vCard)", "Danh thiếp (vCard)")),
+        new(QrContentType.VietQr, AppLanguageManager.T("VietQR Bank Transfer", "VietQR chuyển khoản"))
     ];
+
+    public string ContentTypeLabel => AppLanguageManager.T("QR Content Type", "Loại nội dung mã QR");
+    public string TextUrlLabel => AppLanguageManager.T("Text or URL (UTF-8)", "Văn bản hoặc đường dẫn (UTF-8)");
+    public string WifiNameLabel => AppLanguageManager.T("Wi-Fi Name (SSID)", "Tên mạng Wi-Fi (SSID)");
+    public string SecurityLabel => AppLanguageManager.T("Security", "Kiểu bảo mật");
+    public string PasswordLabel => AppLanguageManager.T("Password", "Mật khẩu");
+    public string HiddenWifiLabel => AppLanguageManager.T("Hidden network (Hidden SSID)", "Mạng ẩn (Hidden SSID)");
+    public string FullNameLabel => AppLanguageManager.T("Full Name *", "Họ và tên *");
+    public string PhoneLabel => AppLanguageManager.T("Phone", "Số điện thoại");
+    public string OrgLabel => AppLanguageManager.T("Organization", "Công ty / Tổ chức");
+    public string TitleLabel => AppLanguageManager.T("Title", "Chức danh");
+    public string AddressLabel => AppLanguageManager.T("Address", "Địa chỉ");
+    public string BankLabel => AppLanguageManager.T("Bank (NAPAS)", "Ngân hàng (NAPAS)");
+    public string BinLabel => AppLanguageManager.T("BIN (6 digits) *", "Mã BIN (6 số) *");
+    public string AccountLabel => AppLanguageManager.T("Account Number *", "Số tài khoản *");
+    public string AmountLabel => AppLanguageManager.T("Amount (VND, optional)", "Số tiền (VNĐ, tùy chọn)");
+    public string NoteLabel => AppLanguageManager.T("Transfer Note (optional)", "Nội dung chuyển khoản (tùy chọn)");
+    public string SavePngText => AppLanguageManager.T("Save PNG...", "Lưu PNG...");
+    public string CopyImageText => AppLanguageManager.T("Copy Image", "Copy ảnh");
+    public IReadOnlyList<QrStyleOption> AvailableStyles { get; } =
+    [
+        new(QrVisualStyle.Square, AppLanguageManager.T("Classic Square", "Vuông cổ điển")),
+        new(QrVisualStyle.Dots, AppLanguageManager.T("Rounded Dots", "Chấm tròn")),
+        new(QrVisualStyle.Diamond, AppLanguageManager.T("Diamond", "Hình thoi")),
+        new(QrVisualStyle.Fluid, AppLanguageManager.T("Fluid Connected", "Nối liền mềm mại"))
+    ];
+
+    public string StyleLabel => AppLanguageManager.T("QR Style", "Kiểu mã QR");
+    public string LogoLabel => AppLanguageManager.T("Center Logo (optional)", "Chèn ảnh/logo ở giữa (tùy chọn)");
+    public string SelectLogoText => AppLanguageManager.T("Select Image...", "Chọn ảnh...");
+    public string ClearLogoText => AppLanguageManager.T("Clear", "Xóa");
+
+    [ObservableProperty]
+    private QrStyleOption _selectedStyle;
 
     public IReadOnlyList<WifiSecurityOption> WifiSecurities { get; } =
     [
@@ -45,6 +81,8 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
         new(QRCodeGenerator.ECCLevel.Q, "Q (Khá cao - 25%)"),
         new(QRCodeGenerator.ECCLevel.H, "H (Cao - 30%)")
     ];
+
+    public string SaveSvgText => AppLanguageManager.T("Save SVG...", "Lưu SVG...");
 
     public IReadOnlyList<BankInfo> Banks => VietQrPayloadBuilder.PopularBanks;
 
@@ -159,6 +197,7 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
         _selectedContentType = ContentTypes[0];
         _selectedWifiSecurity = WifiSecurities[0];
         _selectedEccLevel = EccLevels[1]; // M
+        _selectedStyle = AvailableStyles[0];
         _selectedBank = Banks[0];
         _previewDebounceTimer = new DispatcherTimer
         {
@@ -215,6 +254,7 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     partial void OnForegroundHexChanged(string value) => SchedulePreviewRefresh();
     partial void OnBackgroundHexChanged(string value) => SchedulePreviewRefresh();
     partial void OnSelectedEccLevelChanged(EccOption value) => SchedulePreviewRefresh();
+    partial void OnSelectedStyleChanged(QrStyleOption value) => SchedulePreviewRefresh();
 
     partial void OnLogoPathChanged(string value)
     {
@@ -445,5 +485,5 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     }
 
     private QrGenerationOptions BuildOptions() =>
-        new(PixelsPerModule, ForegroundHex, BackgroundHex, SelectedEccLevel.Level, HasLogo ? LogoPath : null);
+        new(PixelsPerModule, ForegroundHex, BackgroundHex, SelectedEccLevel.Level, HasLogo ? LogoPath : null, SelectedStyle.Style);
 }

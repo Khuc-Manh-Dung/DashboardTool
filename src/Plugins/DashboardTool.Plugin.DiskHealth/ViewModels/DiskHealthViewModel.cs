@@ -3,6 +3,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DashboardTool.Core.Helpers;
+using DashboardTool.Core.Services;
 using DashboardTool.Plugin.DiskHealth.Models;
 using DashboardTool.Plugin.DiskHealth.Services;
 using Microsoft.Win32;
@@ -12,6 +13,14 @@ namespace DashboardTool.Plugin.DiskHealth.ViewModels;
 public sealed partial class DiskHealthViewModel : ObservableObject
 {
     private readonly SmartctlService _smartctlService = new();
+
+    public string RefreshText => AppLanguageManager.T("Refresh", "Làm mới");
+    public string NoticeTitle => AppLanguageManager.T("smartctl / Driver Notice", "Thông báo smartctl / Driver");
+    public string DrivesTitle => AppLanguageManager.T("Drives", "Danh sách ổ đĩa");
+    public string HealthStatusLabel => AppLanguageManager.T("Health Status", "Tình trạng");
+    public string TemperatureLabel => AppLanguageManager.T("Temperature", "Nhiệt độ");
+    public string PowerOnHoursLabel => AppLanguageManager.T("Power-On Hours", "Số giờ chạy");
+    public string WarningsTitle => AppLanguageManager.T("Drive Health Warnings", "Cảnh báo sức khỏe ổ đĩa");
 
     public ObservableCollection<DiskDriveHealth> Drives { get; } = [];
 

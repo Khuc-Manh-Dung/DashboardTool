@@ -3,47 +3,121 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-            <ui:InfoBar Title="Welcome to Dashboard Tool"
-                        Message="Offline daily utility suite for Windows. You can add new tools by placing plugin DLLs into the Plugins folder."
-                        Severity="Informational"
-                        IsOpen="True"
-                        IsClosable="False"
-                        Margin="0,0,0,20" />
+        <StackPanel Margin="0,0,4,0">
+            <!-- Frosted Welcome Banner -->
+            <Border Style="{StaticResource Glass.CardBorderStyle}"
+                    Padding="20,16"
+                    Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-            <TextBlock Text="Available Tools"
+                    <Border Grid.Column="0"
+                            Width="40"
+                            Height="40"
+                            CornerRadius="12"
+                            Background="{DynamicResource Glass.IconBadgeBrush}"
+                            BorderBrush="{DynamicResource Glass.IconBadgeBorderBrush}"
+                            BorderThickness="1">
+                        <ui:SymbolIcon Symbol="Info24"
+                                       FontSize="18"
+                                       Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding WelcomeTitle}"
+                                   FontWeight="SemiBold"
+                                   FontSize="14.5"
+                                   Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding WelcomeMessage}"
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Section Heading -->
+            <TextBlock Text="{Binding AvailableToolsTitle}"
+                       Style="{StaticResource Glass.SectionHeaderTextStyle}"
                        FontSize="16"
-                       FontWeight="SemiBold"
-                       Margin="0,0,0,12" />
+                       Margin="2,0,0,14" />
 
+            <!-- Glass Tool Cards -->
             <ItemsControl ItemsSource="{Binding AllTools}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal" />
+                        <UniformGrid Columns="3" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <ui:CardAction Width="250"
-                                       Margin="0,0,12,12"
+                        <ui:CardAction HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"
+                                       MinHeight="188"
+                                       Margin="0,0,14,14"
+                                       Padding="20"
+                                       IsChevronVisible="False"
                                        Command="{Binding DataContext.SelectToolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                        CommandParameter="{Binding}">
-                            <ui:CardAction.Icon>
-                                <ui:SymbolIcon Symbol="{Binding IconSymbol}" FontSize="24" />
-                            </ui:CardAction.Icon>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Name}"
-                                           FontWeight="SemiBold"
-                                           FontSize="14" />
-                                <TextBlock Text="{Binding Category}"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                           Margin="0,2,0,4" />
-                                <TextBlock Text="{Binding Description}"
-                                           FontSize="12"
-                                           TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Top Monochrome Glass Icon Badge -->
+                                <Border Grid.Row="0"
+                                        Width="42"
+                                        Height="42"
+                                        CornerRadius="12"
+                                        HorizontalAlignment="Left"
+                                        Background="{DynamicResource Glass.IconBadgeBrush}"
+                                        BorderBrush="{DynamicResource Glass.IconBadgeBorderBrush}"
+                                        BorderThickness="1"
+                                        Margin="0,0,0,12">
+                                    <ui:SymbolIcon Symbol="{Binding IconSymbol}"
+                                                   FontSize="20"
+                                                   Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                                </Border>
+
+                                <!-- Title & Description -->
+                                <StackPanel Grid.Row="1">
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="SemiBold"
+                                               FontSize="15"
+                                               Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <!-- Bottom Subtle Category & Arrow -->
+                                <Grid Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding Category}"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Glass.TextMutedBrush}" />
+                                    <Border Width="26"
+                                            Height="26"
+                                            CornerRadius="13"
+                                            HorizontalAlignment="Right"
+                                            Background="{DynamicResource Glass.SubtleSurfaceBrush}"
+                                            BorderBrush="{DynamicResource Glass.SubtleBorderBrush}"
+                                            BorderThickness="1">
+                                        <ui:SymbolIcon Symbol="ChevronRight24"
+                                                       FontSize="13"
+                                                       Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
+                                    </Border>
+                                </Grid>
+                            </Grid>
                         </ui:CardAction>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

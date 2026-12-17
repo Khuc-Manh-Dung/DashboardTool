@@ -5,264 +5,296 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="16" />
-            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="18" />
+            <ColumnDefinition Width="348" />
         </Grid.ColumnDefinitions>
 
-        <!-- Left: Inputs & Customization -->
+        <!-- Left: Content Type & Inputs -->
         <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-                <!-- Content Type Selector -->
-                <ui:Card Margin="0,0,0,12">
+            <StackPanel Margin="0,0,4,0">
+                <!-- Content Type, Style & Center Logo -->
+                <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                        Padding="20,18"
+                        Margin="0,0,0,14">
                     <StackPanel>
-                        <TextBlock Text="QR Content Type" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ComboBox ItemsSource="{Binding ContentTypes}"
-                                  SelectedItem="{Binding SelectedContentType}"
-                                  DisplayMemberPath="DisplayName" />
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="200" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding ContentTypeLabel}"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding ContentTypes}"
+                                          SelectedItem="{Binding SelectedContentType}"
+                                          DisplayMemberPath="DisplayName" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding StyleLabel}"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding AvailableStyles}"
+                                          SelectedItem="{Binding SelectedStyle}"
+                                          DisplayMemberPath="DisplayName" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding LogoLabel}"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0"
+                                        Text="{Binding LogoPath}"
+                                        IsReadOnly="True" />
+                            <ui:Button Grid.Column="2"
+                                       Content="{Binding SelectLogoText}"
+                                       Icon="{ui:SymbolIcon ImageAdd24}"
+                                       Padding="12,8"
+                                       Command="{Binding BrowseLogoCommand}" />
+                            <ui:Button Grid.Column="4"
+                                       Content="{Binding ClearLogoText}"
+                                       Icon="{ui:SymbolIcon Dismiss20}"
+                                       Padding="12,8"
+                                       Command="{Binding ClearLogoCommand}" />
+                        </Grid>
                     </StackPanel>
-                </ui:Card>
+                </Border>
 
                 <!-- Mode 1: Text / Link -->
-                <ui:Card Margin="0,0,0,12"
-                         Visibility="{Binding IsTextMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                        Padding="20,18"
+                        Visibility="{Binding IsTextMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
-                        <TextBlock Text="Văn bản hoặc đường dẫn (hỗ trợ tiếng Việt UTF-8)" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ui:TextBox PlaceholderText="Nhập văn bản hoặc https://..."
+                        <TextBlock Text="{Binding TextUrlLabel}"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,8" />
+                        <ui:TextBox PlaceholderText="Enter text or https://..."
                                     Text="{Binding PlainText, UpdateSourceTrigger=PropertyChanged}"
                                     InputMethod.IsInputMethodEnabled="True"
                                     AcceptsReturn="True"
-                                    MinHeight="90"
+                                    MinHeight="128"
                                     TextWrapping="Wrap" />
                     </StackPanel>
-                </ui:Card>
+                </Border>
 
                 <!-- Mode 2: Wi-Fi -->
-                <ui:Card Margin="0,0,0,12"
-                         Visibility="{Binding IsWifiMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                        Padding="20,18"
+                        Visibility="{Binding IsWifiMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
-                        <TextBlock Text="Tên mạng Wi-Fi (SSID)" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ui:TextBox PlaceholderText="Ví dụ: Nha_Toi_5G"
+                        <TextBlock Text="Wi-Fi Name (SSID)"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox PlaceholderText="e.g. Home_5G"
                                     Text="{Binding WifiSsid, UpdateSourceTrigger=PropertyChanged}"
-                                    Margin="0,0,0,10" />
+                                    Margin="0,0,0,12" />
 
-                        <TextBlock Text="Kiểu bảo mật" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Security"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
                         <ComboBox ItemsSource="{Binding WifiSecurities}"
                                   SelectedItem="{Binding SelectedWifiSecurity}"
                                   DisplayMemberPath="DisplayName"
-                                  Margin="0,0,0,10" />
+                                  Margin="0,0,0,12" />
 
-                        <TextBlock Text="Mật khẩu Wi-Fi" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ui:TextBox PlaceholderText="Nhập mật khẩu..."
+                        <TextBlock Text="Password"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox PlaceholderText="Enter Wi-Fi password..."
                                     Text="{Binding WifiPassword, UpdateSourceTrigger=PropertyChanged}"
-                                    Margin="0,0,0,10" />
+                                    Margin="0,0,0,12" />
 
-                        <CheckBox Content="Mạng ẩn (Hidden SSID)" IsChecked="{Binding WifiHidden}" />
+                        <CheckBox Content="Hidden network (Hidden SSID)"
+                                  Foreground="{DynamicResource Glass.TextPrimaryBrush}"
+                                  IsChecked="{Binding WifiHidden}" />
                     </StackPanel>
-                </ui:Card>
+                </Border>
 
                 <!-- Mode 3: vCard -->
-                <ui:Card Margin="0,0,0,12"
-                         Visibility="{Binding IsVCardMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                        Padding="20,18"
+                        Visibility="{Binding IsVCardMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
-                        <TextBlock Text="Họ và tên *" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ui:TextBox PlaceholderText="Nguyễn Văn A" Text="{Binding VCardFullName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+                        <TextBlock Text="Full Name *"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox PlaceholderText="Nguyen Van A"
+                                    Text="{Binding VCardFullName, UpdateSourceTrigger=PropertyChanged}"
+                                    Margin="0,0,0,12" />
 
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Số điện thoại" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox PlaceholderText="0901234567" Text="{Binding VCardPhone, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Email" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox PlaceholderText="email@domain.com" Text="{Binding VCardEmail, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Công ty / Tổ chức" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding VCardOrganization, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Chức danh" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding VCardTitle, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Text="Website" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ui:TextBox PlaceholderText="https://..." Text="{Binding VCardWebsite, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
-
-                        <TextBlock Text="Địa chỉ" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ui:TextBox Text="{Binding VCardAddress, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-                </ui:Card>
-
-                <!-- Mode 4: VietQR -->
-                <ui:Card Margin="0,0,0,12"
-                         Visibility="{Binding IsVietQrMode, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Ngân hàng (NAPAS)" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ComboBox ItemsSource="{Binding Banks}"
-                                  SelectedItem="{Binding SelectedBank}"
-                                  DisplayMemberPath="DisplayName"
-                                  Margin="0,0,0,10" />
-
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="150" />
-                                <ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Mã BIN (6 số) *" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding VietQrBin, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Số tài khoản *" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox PlaceholderText="Nhập số tài khoản..." Text="{Binding VietQrAccount, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock Text="Số tiền (VNĐ, tùy chọn)" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ui:TextBox PlaceholderText="Ví dụ: 50000" Text="{Binding VietQrAmountText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
-
-                        <TextBlock Text="Nội dung chuyển khoản (tùy chọn)" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ui:TextBox PlaceholderText="Thanh toan don hang" Text="{Binding VietQrDescription, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-                </ui:Card>
-
-                <!-- Appearance & Logo -->
-                <ui:Card>
-                    <StackPanel>
-                        <TextBlock Text="Tùy chỉnh hiển thị &amp; Logo" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,10" />
-
-                        <Grid Margin="0,0,0,4">
-                            <TextBlock Text="Kích thước (Pixels / Module)" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding PixelsPerModule}" HorizontalAlignment="Right" FontWeight="SemiBold" />
-                        </Grid>
-                        <Slider Minimum="6" Maximum="24" Value="{Binding PixelsPerModule}" Margin="0,0,0,12" />
-
-                        <Grid Margin="0,0,0,10">
+                        <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Màu mã QR (Hex)" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding ForegroundHex, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6" />
-                                <StackPanel Orientation="Horizontal">
-                                    <ui:Button Content="Đen" Command="{Binding SetForegroundPresetCommand}" CommandParameter="#000000" Padding="8,4" Margin="0,0,4,0" />
-                                    <ui:Button Content="Xanh" Command="{Binding SetForegroundPresetCommand}" CommandParameter="#0F4C81" Padding="8,4" Margin="0,0,4,0" />
-                                    <ui:Button Content="Lục" Command="{Binding SetForegroundPresetCommand}" CommandParameter="#146C43" Padding="8,4" Margin="0,0,4,0" />
-                                    <ui:Button Content="Nhạt" Command="{Binding SetForegroundPresetCommand}" CommandParameter="#DCDCDC" Padding="8,4" />
-                                </StackPanel>
+                                <TextBlock Text="Phone"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ui:TextBox PlaceholderText="0901234567"
+                                            Text="{Binding VCardPhone, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Màu nền (Hex)" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ui:TextBox Text="{Binding BackgroundHex, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="Email"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ui:TextBox PlaceholderText="email@domain.com"
+                                            Text="{Binding VCardEmail, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Mức sửa lỗi (ECC)" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ComboBox ItemsSource="{Binding EccLevels}"
-                                  SelectedItem="{Binding SelectedEccLevel}"
-                                  DisplayMemberPath="DisplayName"
-                                  IsEnabled="{Binding CanChooseEcc}"
-                                  Margin="0,0,0,10" />
-
-                        <TextBlock Text="Logo ở giữa (tự dùng mức sửa lỗi H)" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <Grid>
+                        <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <ui:TextBox Grid.Column="0" PlaceholderText="Không có logo" Text="{Binding LogoPath}" IsReadOnly="True" />
-                            <ui:Button Grid.Column="2" Content="Chọn logo..." Command="{Binding BrowseLogoCommand}" />
-                            <ui:Button Grid.Column="4" Content="Xóa" Command="{Binding ClearLogoCommand}" />
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Organization"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ui:TextBox Text="{Binding VCardOrganization, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Title"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ui:TextBox Text="{Binding VCardTitle, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
                         </Grid>
+
+                        <TextBlock Text="Website"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox PlaceholderText="https://..."
+                                    Text="{Binding VCardWebsite, UpdateSourceTrigger=PropertyChanged}"
+                                    Margin="0,0,0,12" />
+
+                        <TextBlock Text="Address"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox Text="{Binding VCardAddress, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                </ui:Card>
+                </Border>
+
+                <!-- Mode 4: VietQR -->
+                <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                        Padding="20,18"
+                        Visibility="{Binding IsVietQrMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Bank (NAPAS)"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ComboBox ItemsSource="{Binding Banks}"
+                                  SelectedItem="{Binding SelectedBank}"
+                                  DisplayMemberPath="DisplayName"
+                                  Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="BIN (6 digits) *"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ui:TextBox Text="{Binding VietQrBin, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Account Number *"
+                                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                           Margin="0,0,0,6" />
+                                <ui:TextBox PlaceholderText="Enter account number..."
+                                            Text="{Binding VietQrAccount, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Amount (VND, optional)"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox PlaceholderText="e.g. 50000"
+                                    Text="{Binding VietQrAmountText, UpdateSourceTrigger=PropertyChanged}"
+                                    Margin="0,0,0,12" />
+
+                        <TextBlock Text="Transfer Note (optional)"
+                                   Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                                   Margin="0,0,0,6" />
+                        <ui:TextBox PlaceholderText="Payment description"
+                                    Text="{Binding VietQrDescription, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 
         <!-- Right: Live Preview & Export -->
-        <Grid Grid.Column="2">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+        <StackPanel Grid.Column="2">
+            <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                    Padding="20"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <Border Background="#FFFFFF"
+                            BorderBrush="{DynamicResource Glass.BorderBrush}"
+                            BorderThickness="1"
+                            Padding="14"
+                            CornerRadius="14"
+                            HorizontalAlignment="Center">
+                        <Image Source="{Binding PreviewImage}"
+                               Width="260"
+                               Height="260"
+                               Stretch="Uniform" />
+                    </Border>
+                </StackPanel>
+            </Border>
 
-            <ui:InfoBar Grid.Row="0"
-                        Title="Contrast Warning"
-                        Message="{Binding ContrastWarningMessage}"
-                        Severity="Warning"
-                        IsOpen="{Binding HasContrastWarning}"
-                        IsClosable="False"
-                        Margin="0,0,0,10" />
+            <Border Style="{DynamicResource Glass.CardBorderStyle}"
+                    Padding="16">
+                <StackPanel>
+                    <ui:Button Content="{Binding SavePngText}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon Save24}"
+                               HorizontalAlignment="Stretch"
+                               Padding="14,10"
+                               Margin="0,0,0,8"
+                               Command="{Binding SavePngCommand}" />
 
-            <ui:Card Grid.Row="1" Margin="0,0,0,10">
-                <Border Background="#FFFFFF"
-                        Padding="12"
-                        CornerRadius="6"
-                        HorizontalAlignment="Center">
-                    <Image Source="{Binding PreviewImage}"
-                           Width="260"
-                           Height="260"
-                           Stretch="Uniform" />
-                </Border>
-            </ui:Card>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:Button Grid.Column="0"
+                                   Content="{Binding CopyImageText}"
+                                   Icon="{ui:SymbolIcon Copy24}"
+                                   HorizontalAlignment="Stretch"
+                                   Padding="10,8"
+                                   Command="{Binding CopyToClipboardCommand}" />
+                        <ui:Button Grid.Column="2"
+                                   Content="{Binding SaveSvgText}"
+                                   Icon="{ui:SymbolIcon Code24}"
+                                   HorizontalAlignment="Stretch"
+                                   Padding="10,8"
+                                   Command="{Binding SaveSvgCommand}" />
+                    </Grid>
 
-            <ui:Card Grid.Row="2" Margin="0,0,0,10" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="Chuỗi dữ liệu mã hóa" FontWeight="SemiBold" Margin="0,0,0,6" />
-                    <TextBox Grid.Row="1"
-                             Text="{Binding CurrentPayload, Mode=OneWay}"
-                             IsReadOnly="True"
-                             TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto"
-                             FontFamily="Consolas"
-                             FontSize="11" />
-                </Grid>
-            </ui:Card>
-
-            <StackPanel Grid.Row="3">
-                <WrapPanel Margin="0,0,0,8">
-                    <ui:Button Content="Save PNG..." Appearance="Primary" Command="{Binding SavePngCommand}" Margin="0,0,8,8" />
-                    <ui:Button Content="Save SVG..." Command="{Binding SaveSvgCommand}" Margin="0,0,8,8" />
-                    <ui:Button Content="Copy Image" Command="{Binding CopyToClipboardCommand}" Margin="0,0,8,8" />
-                    <ui:Button Content="Batch from CSV..." Command="{Binding BatchGenerateFromCsvCommand}" Margin="0,0,0,8" />
-                </WrapPanel>
-                <ProgressBar Minimum="0"
-                             Maximum="{Binding BatchMax}"
-                             Value="{Binding BatchProgress}"
-                             Height="6"
-                             Visibility="{Binding IsBatchRunning, Converter={StaticResource BooleanToVisibilityConverter}}"
-                             Margin="0,0,0,6" />
-                <TextBlock Text="{Binding StatusMessage}"
-                           FontSize="12"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           TextWrapping="Wrap" />
-            </StackPanel>
-        </Grid>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </Grid>
 </UserControl>

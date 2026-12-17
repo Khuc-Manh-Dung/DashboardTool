@@ -60,7 +60,26 @@ public static class HardwareHelperClient
             }
 
             using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
-            await client.ConnectAsync(5000, cancellationToken);
+            using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            connectCts.CancelAfter(10000);
+
+            while (true)
+            {
+                if (_helperProcess.HasExited)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    await client.ConnectAsync(300, connectCts.Token);
+                    break;
+                }
+                catch (TimeoutException) when (!connectCts.IsCancellationRequested)
+                {
+                    // Helper is still starting up; loop and check HasExited again
+                }
+            }
 
             using var writer = new StreamWriter(client, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
             using var reader = new StreamReader(client, Encoding.UTF8, leaveOpen: true);

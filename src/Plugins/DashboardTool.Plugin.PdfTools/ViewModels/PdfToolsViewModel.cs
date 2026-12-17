@@ -1,21 +1,28 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DashboardTool.Core.Services;
 using DashboardTool.Plugin.PdfTools.Interfaces;
 using DashboardTool.Plugin.PdfTools.Services;
 using Microsoft.Win32;
 
 namespace DashboardTool.Plugin.PdfTools.ViewModels;
 
+public sealed record ConvertedPdfItem(string FileName, string OutputPath, string ConvertedAt);
+
 public sealed partial class PdfToolsViewModel : ObservableObject
 {
     private readonly IPdfToWordConverter _pdfToWordConverter;
+
+    public ObservableCollection<ConvertedPdfItem> ConvertedFiles { get; } = [];
 
     [ObservableProperty]
     private bool _isBusy;
 
     [ObservableProperty]
-    private string _statusMessage = "Sẵn sàng chuyển đổi PDF sang Word.";
+    private string _statusMessage = "Ready to convert PDF to Word.";
 
     [ObservableProperty]
     private bool _isWordMissing;
@@ -30,6 +37,12 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     private string _wordOutputDocx = string.Empty;
 
     public string ProviderName => _pdfToWordConverter.ProviderName;
+    public string SourcePdfLabel => AppLanguageManager.T("Source PDF File", "Tệp PDF nguồn");
+    public string SelectPdfText => AppLanguageManager.T("Select PDF...", "Chọn PDF...");
+    public string OutputWordLabel => AppLanguageManager.T("Output Word File (.docx)", "Tệp Word đầu ra (.docx)");
+    public string SaveAsText => AppLanguageManager.T("Save As...", "Lưu tại...");
+    public string ConvertText => AppLanguageManager.T("Convert to Word", "Chuyển sang Word");
+    public string ConvertedFilesTitle => AppLanguageManager.T("Converted Files", "Danh sách tệp đã chuyển");
 
     public PdfToolsViewModel()
         : this(CreateDefaultConverter())
@@ -64,12 +77,9 @@ public sealed partial class PdfToolsViewModel : ObservableObject
         }
 
         WordInputPdf = dialog.FileName;
-        if (string.IsNullOrWhiteSpace(WordOutputDocx))
-        {
-            WordOutputDocx = Path.Combine(
-                Path.GetDirectoryName(dialog.FileName) ?? string.Empty,
-                Path.GetFileNameWithoutExtension(dialog.FileName) + ".docx");
-        }
+        WordOutputDocx = Path.Combine(
+            Path.GetDirectoryName(dialog.FileName) ?? string.Empty,
+            Path.GetFileNameWithoutExtension(dialog.FileName) + ".docx");
     }
 
     [RelayCommand]
@@ -118,15 +128,52 @@ public sealed partial class PdfToolsViewModel : ObservableObject
             var output = await _pdfToWordConverter.ConvertToWordAsync(
                 WordInputPdf,
                 string.IsNullOrWhiteSpace(WordOutputDocx) ? null : WordOutputDocx);
-            StatusMessage = $"Chuyển đổi thành công: {output}";
+            ConvertedFiles.Insert(0, new ConvertedPdfItem(
+                Path.GetFileName(output),
+                output,
+                DateTime.Now.ToString("HH:mm:ss")));
+            StatusMessage = $"Converted successfully: {output}";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Lỗi chuyển Word: {ex.Message}";
+            StatusMessage = $"Conversion error: {ex.Message}";
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private void OpenConvertedFile(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            StatusMessage = "File not found.";
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = filePath,
+            UseShellExecute = true
+        });
+    }
+
+    [RelayCommand]
+    private void OpenContainingFolder(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            StatusMessage = "File not found.";
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "explorer.exe",
+            Arguments = $"/select,\"{filePath}\"",
+            UseShellExecute = true
+        });
     }
 }

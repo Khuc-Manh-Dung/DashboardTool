@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace DashboardTool.App.Services;
 
-public sealed record AppSettings(bool IsDarkTheme = false);
+public sealed record AppSettings(bool IsDarkTheme = false, string Language = "en");
 
 /// <summary>
 /// Persists user preferences locally in %LocalAppData%\DashboardTool\settings.json.

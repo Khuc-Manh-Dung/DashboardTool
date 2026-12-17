@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Neutral Apple Liquid Glass — Light Palette -->
+    <LinearGradientBrush x:Key="Glass.WindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFF5F7FA" Offset="0.0" />
+        <GradientStop Color="#FFEAEEF5" Offset="0.52" />
+        <GradientStop Color="#FFE3E8F0" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Soft ambient silver light-wash overlays (subtle, neutral, non-neon) -->
+    <RadialGradientBrush x:Key="Glass.AmbientGlowTopBrush" Center="0.22,0.12" RadiusX="0.65" RadiusY="0.55">
+        <GradientStop Color="#FFFFFFFF" Offset="0.0" />
+        <GradientStop Color="#00FFFFFF" Offset="1.0" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="Glass.AmbientGlowBottomBrush" Center="0.82,0.88" RadiusX="0.58" RadiusY="0.50">
+        <GradientStop Color="#FFDCE3EE" Offset="0.0" />
+        <GradientStop Color="#00DCE3EE" Offset="1.0" />
+    </RadialGradientBrush>
+
+    <!-- Layered Translucent Surfaces -->
+    <LinearGradientBrush x:Key="Glass.SidebarBackgroundBrush" StartPoint="0,0" EndPoint="0.3,1">
+        <GradientStop Color="#D8FFFFFF" Offset="0.0" />
+        <GradientStop Color="#C4F4F6FA" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="Glass.CardBackgroundBrush" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="#CCFFFFFF" Offset="0.0" />
+        <GradientStop Color="#B3F7F9FC" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="Glass.CardHoverBackgroundBrush" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="#EAFFFFFF" Offset="0.0" />
+        <GradientStop Color="#D6FFFFFF" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="Glass.SubtleSurfaceBrush" Color="#75FFFFFF" />
+    <SolidColorBrush x:Key="Glass.InputBackgroundBrush" Color="#BFFFFFFF" />
+    <SolidColorBrush x:Key="Glass.InputHoverBackgroundBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="Glass.InputFocusBackgroundBrush" Color="#FFFFFFFF" />
+
+    <!-- Specular Glass Borders -->
+    <LinearGradientBrush x:Key="Glass.BorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#E6FFFFFF" Offset="0.0" />
+        <GradientStop Color="#22000000" Offset="1.0" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass.SubtleBorderBrush" Color="#1F000000" />
+    <SolidColorBrush x:Key="Glass.HighlightBorderBrush" Color="#CCFFFFFF" />
+
+    <!-- Navigation & Interactive States -->
+    <SolidColorBrush x:Key="Glass.NavHoverBrush" Color="#0C000000" />
+    <SolidColorBrush x:Key="Glass.NavSelectedBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="Glass.NavSelectedBorderBrush" Color="#24000000" />
+
+    <!-- Shared Active Navigation Liquid Glass Indicator -->
+    <LinearGradientBrush x:Key="Glass.ActiveIndicatorBackgroundBrush" StartPoint="0,0" EndPoint="0.1,1">
+        <GradientStop Color="#EEFFFFFF" Offset="0.0" />
+        <GradientStop Color="#C8F7F9FC" Offset="1.0" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Glass.ActiveIndicatorBorderBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0.0" />
+        <GradientStop Color="#22000000" Offset="1.0" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass.ActiveIndicatorTopHighlightBrush" Color="#FFFFFFFF" />
+
+    <!-- Monochrome / Graphite Accents & Buttons -->
+    <LinearGradientBrush x:Key="Glass.PrimaryButtonBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF2D3139" Offset="0.0" />
+        <GradientStop Color="#FF1C1F24" Offset="1.0" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Glass.PrimaryButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF3B404A" Offset="0.0" />
+        <GradientStop Color="#FF262A31" Offset="1.0" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass.PrimaryButtonForegroundBrush" Color="#FFFFFFFF" />
+
+    <SolidColorBrush x:Key="Glass.SecondaryButtonBrush" Color="#B8FFFFFF" />
+    <SolidColorBrush x:Key="Glass.SecondaryButtonHoverBrush" Color="#E8FFFFFF" />
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="Glass.TextPrimaryBrush" Color="#FF181A1F" />
+    <SolidColorBrush x:Key="Glass.TextSecondaryBrush" Color="#FF5C626E" />
+    <SolidColorBrush x:Key="Glass.TextMutedBrush" Color="#FF868D9B" />
+
+    <!-- Icon Badge -->
+    <LinearGradientBrush x:Key="Glass.IconBadgeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0.0" />
+        <GradientStop Color="#FFE7EBF2" Offset="1.0" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Glass.IconBadgeBorderBrush" Color="#24000000" />
+
+    <!-- DataGrid -->
+    <SolidColorBrush x:Key="Glass.GridHeaderBrush" Color="#88F1F4F9" />
+    <SolidColorBrush x:Key="Glass.GridRowAlternateBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="Glass.GridRowHoverBrush" Color="#0C000000" />
+    <SolidColorBrush x:Key="Glass.GridRowSelectedBrush" Color="#18000000" />
+
+    <!-- Restrained Status Colors (for actual Disk Health / Warnings) -->
+    <SolidColorBrush x:Key="Glass.StatusGoodBrush" Color="#FF15803D" />
+    <SolidColorBrush x:Key="Glass.StatusWarnBrush" Color="#FFB45309" />
+    <SolidColorBrush x:Key="Glass.StatusErrorBrush" Color="#FFB91C1C" />
+
+    <!-- Shadow Color -->
+    <Color x:Key="Glass.ShadowColor">#18000000</Color>
+
+</ResourceDictionary>

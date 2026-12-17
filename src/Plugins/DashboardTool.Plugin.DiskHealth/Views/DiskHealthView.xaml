@@ -9,29 +9,33 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Toolbar -->
-        <Grid Grid.Row="0" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- Glass Toolbar -->
+        <ui:Card Grid.Row="0" Padding="18,12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="{Binding StatusMessage}"
                            VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
+                           FontSize="12.5"
+                           Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <ui:Button Content="Refresh"
+                <ui:Button Grid.Column="1"
+                           Content="{Binding RefreshText}"
                            Appearance="Primary"
-                           Command="{Binding ScanCommand}" />
-            </StackPanel>
-        </Grid>
+                           Command="{Binding ScanCommand}">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="ArrowClockwise24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+            </Grid>
+        </ui:Card>
 
         <!-- Warning Banner -->
         <ui:InfoBar Grid.Row="1"
-                    Title="smartctl / Driver Notice"
+                    Title="{Binding NoticeTitle}"
                     Message="{Binding BannerWarningMessage}"
                     Severity="Warning"
                     IsOpen="{Binding HasBannerWarning}"
@@ -41,8 +45,8 @@
         <!-- Drives & SMART Details -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="280" />
-                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="270" />
+                <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
@@ -54,19 +58,76 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <TextBlock Grid.Row="0"
-                               Text="Drives"
+                               Text="{Binding DrivesTitle}"
                                FontWeight="SemiBold"
-                               Margin="0,0,0,8" />
+                               FontSize="14.5"
+                               Foreground="{DynamicResource Glass.TextPrimaryBrush}"
+                               Margin="0,0,0,10" />
                     <ListBox Grid.Row="1"
                              ItemsSource="{Binding Drives}"
-                             SelectedItem="{Binding SelectedDrive}">
+                             SelectedItem="{Binding SelectedDrive}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             FocusVisualStyle="{x:Null}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,6" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="ItemBorder"
+                                                    CornerRadius="12"
+                                                    Padding="12,10"
+                                                    Background="{DynamicResource Glass.SubtleSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource Glass.SubtleBorderBrush}"
+                                                    BorderThickness="1">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource Glass.NavHoverBrush}" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource Glass.NavSelectedBrush}" />
+                                                    <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource Glass.NavSelectedBorderBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="4,6">
-                                    <TextBlock Text="{Binding Model}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding HealthStatus}" FontSize="12" />
-                                    <TextBlock FontSize="11"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Model}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding HealthStatus}"
+                                               FontSize="12"
+                                               Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Glass.StatusGoodBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsHealthy}" Value="False">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Glass.StatusErrorBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding HasWarnings}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Glass.StatusWarnBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock FontSize="11.5"
+                                               Margin="0,2,0,0"
+                                               Foreground="{DynamicResource Glass.TextSecondaryBrush}">
                                         <Run Text="{Binding Capacity, Mode=OneWay}" />
                                         <Run Text=" | " />
                                         <Run Text="{Binding TemperatureText, Mode=OneWay}" />
@@ -96,35 +157,48 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Health Status" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            <TextBlock FontSize="18" FontWeight="SemiBold">
+                            <TextBlock Text="{Binding HealthStatusLabel}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource Glass.StatusGoodBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedDrive.IsHealthy}" Value="False">
+                                                <Setter Property="Foreground" Value="{DynamicResource Glass.StatusErrorBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SelectedDrive.HasWarnings}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource Glass.StatusWarnBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
                                 <Run Text="{Binding SelectedDrive.HealthStatus, FallbackValue=N/A, Mode=OneWay}" />
                                 <Run Text=" " />
                                 <Run Text="{Binding SelectedDrive.HealthPercentageText, FallbackValue='', Mode=OneWay}" />
                             </TextBlock>
-                            <TextBlock Text="{Binding SelectedDrive.InterfaceType, StringFormat=Interface: {0}, FallbackValue=Interface: N/A}" FontSize="12" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding SelectedDrive.FirmwareVersion, StringFormat=Firmware: {0}, FallbackValue=Firmware: N/A}" FontSize="12" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.InterfaceType, StringFormat=Interface: {0}, FallbackValue=Interface: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.FirmwareVersion, StringFormat=Firmware: {0}, FallbackValue=Firmware: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Temperature" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="{Binding SelectedDrive.TemperatureText, FallbackValue=N/A}" FontSize="18" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding SelectedDrive.SerialNumber, StringFormat=Serial: {0}, FallbackValue=Serial: N/A}" FontSize="12" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding SelectedDrive.TotalHostReadsText, StringFormat=Total Reads: {0}, FallbackValue=Total Reads: N/A}" FontSize="12" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding TemperatureLabel}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding SelectedDrive.TemperatureText, FallbackValue=N/A}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Glass.TextPrimaryBrush}" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.SerialNumber, StringFormat=Serial: {0}, FallbackValue=Serial: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.TotalHostReadsText, StringFormat=Total Reads: {0}, FallbackValue=Total Reads: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Power-On Hours" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="{Binding SelectedDrive.PowerOnHoursText, FallbackValue=N/A}" FontSize="18" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding SelectedDrive.PowerOnCountText, StringFormat=Power On Count: {0}, FallbackValue=Power On Count: N/A}" FontSize="12" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding SelectedDrive.TotalHostWritesText, StringFormat=Total Writes: {0}, FallbackValue=Total Writes: N/A}" FontSize="12" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding PowerOnHoursLabel}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding SelectedDrive.PowerOnHoursText, FallbackValue=N/A}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Glass.TextPrimaryBrush}" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.PowerOnCountText, StringFormat=Power On Count: {0}, FallbackValue=Power On Count: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding SelectedDrive.TotalHostWritesText, StringFormat=Total Writes: {0}, FallbackValue=Total Writes: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                 </ui:Card>
 
                 <!-- Drive Warnings -->
                 <ui:InfoBar Grid.Row="1"
-                            Title="Drive Health Warnings"
+                            Title="{Binding WarningsTitle}"
                             Message="{Binding SelectedDrive.WarningsSummary, FallbackValue=''}"
                             Severity="Error"
                             IsOpen="{Binding SelectedDrive.HasWarnings, FallbackValue=False}"
@@ -132,22 +206,22 @@
                             Margin="0,0,0,12" />
 
                 <!-- SMART Table -->
-                <DataGrid Grid.Row="2"
-                          ItemsSource="{Binding SelectedDrive.Attributes}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
-                        <DataGridTextColumn Header="SMART Attribute" Binding="{Binding Name}" Width="*" />
-                        <DataGridTextColumn x:Name="ColCurrent" Header="Current" Binding="{Binding Current}" Width="80" Visibility="Collapsed" />
-                        <DataGridTextColumn x:Name="ColWorst" Header="Worst" Binding="{Binding Worst}" Width="80" Visibility="Collapsed" />
-                        <DataGridTextColumn x:Name="ColThreshold" Header="Threshold" Binding="{Binding Threshold}" Width="80" Visibility="Collapsed" />
-                        <DataGridTextColumn Header="Raw Value" Binding="{Binding RawValue}" Width="140" />
-                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
-                    </DataGrid.Columns>
-                </DataGrid>
+                <ui:Card Grid.Row="2" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="14">
+                    <DataGrid ItemsSource="{Binding SelectedDrive.Attributes}"
+                              Style="{DynamicResource Glass.ReadOnlyDataGridStyle}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
+                            <DataGridTextColumn Header="SMART Attribute" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn x:Name="ColCurrent" Header="Current" Binding="{Binding Current}" Width="80" Visibility="Collapsed" />
+                            <DataGridTextColumn x:Name="ColWorst" Header="Worst" Binding="{Binding Worst}" Width="80" Visibility="Collapsed" />
+                            <DataGridTextColumn x:Name="ColThreshold" Header="Threshold" Binding="{Binding Threshold}" Width="80" Visibility="Collapsed" />
+                            <DataGridTextColumn Header="Raw Value" Binding="{Binding RawValue}" Width="140" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </ui:Card>
             </Grid>
         </Grid>
     </Grid>

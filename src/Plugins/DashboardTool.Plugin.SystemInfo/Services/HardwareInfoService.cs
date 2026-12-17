@@ -64,7 +64,8 @@ public sealed class HardwareInfoService
                     usedHelper = true;
                 }
             }
-            else
+
+            if (!usedHelper)
             {
                 (cpuTemp, gpuTemps, temperatures) = ReadSensorsWithLibreHardwareMonitor();
             }

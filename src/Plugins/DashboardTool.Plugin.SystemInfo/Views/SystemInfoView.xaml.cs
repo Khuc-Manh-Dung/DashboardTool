@@ -8,6 +8,16 @@ public partial class SystemInfoView : UserControl
     public SystemInfoView()
     {
         InitializeComponent();
-        DataContext = new SystemInfoViewModel();
+        var vm = new SystemInfoViewModel();
+        ColSlot.Header = vm.SlotHeader;
+        ColCapacity.Header = vm.CapacityHeader;
+        ColSpeed.Header = vm.SpeedHeader;
+        ColManufacturer.Header = vm.ManufacturerHeader;
+        ColGpuName.Header = vm.GpuNameHeader;
+        ColTemp.Header = vm.TempHeader;
+        ColHardware.Header = vm.HardwareHeader;
+        ColSensor.Header = vm.SensorHeader;
+        ColValue.Header = vm.ValueHeader;
+        DataContext = vm;
     }
 }

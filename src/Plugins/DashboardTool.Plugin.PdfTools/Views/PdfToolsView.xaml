@@ -1,60 +1,176 @@
 <UserControl x:Class="DashboardTool.Plugin.PdfTools.Views.PdfToolsView"
+             x:Name="RootControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
-    <StackPanel MaxWidth="720" HorizontalAlignment="Left">
-        <ui:InfoBar Title="Microsoft Word Not Found"
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:InfoBar Grid.Row="0"
+                    Title="Microsoft Word Not Found"
                     Message="{Binding WordUnavailableMessage}"
                     Severity="Warning"
                     IsOpen="{Binding IsWordMissing}"
                     IsClosable="False"
                     Margin="0,0,0,12" />
 
-        <ui:Card Margin="0,0,0,12">
+        <!-- Conversion Setup Glass Card -->
+        <Border Grid.Row="1"
+                Style="{DynamicResource Glass.CardBorderStyle}"
+                Padding="20,18"
+                Margin="0,0,0,14">
             <StackPanel>
-                <TextBlock Text="{Binding ProviderName, StringFormat=Active Converter: {0}}"
-                           FontSize="12"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                           Margin="0,0,0,12" />
+                <!-- Header row with monochrome badge + active provider pill -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Source PDF File" FontWeight="SemiBold" Margin="0,0,0,6" />
-                <Grid Margin="0,0,0,12">
+                    <Border Grid.Column="0"
+                            Width="36"
+                            Height="36"
+                            CornerRadius="10"
+                            Background="{DynamicResource Glass.IconBadgeBrush}"
+                            BorderBrush="{DynamicResource Glass.BorderBrush}"
+                            BorderThickness="1"
+                            Margin="0,0,12,0">
+                        <ui:SymbolIcon Symbol="DocumentPdf24"
+                                       FontSize="18"
+                                       Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="PDF to Word"
+                                   Style="{DynamicResource Glass.SectionHeaderTextStyle}"
+                                   Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding ProviderName, StringFormat=Active Converter: {0}}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
+                    </StackPanel>
+
+                    <ui:Button Grid.Column="2"
+                               Content="{Binding ConvertText}"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon DocumentArrowRight24}"
+                               Padding="16,9"
+                               VerticalAlignment="Center"
+                               Command="{Binding ConvertToWordCommand}" />
+                </Grid>
+
+                <!-- Source PDF -->
+                <TextBlock Text="{Binding SourcePdfLabel}"
+                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                           Margin="0,0,0,6" />
+                <Grid Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="10" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0"
                                 PlaceholderText="Select .pdf file..."
                                 Text="{Binding WordInputPdf, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button Grid.Column="2"
-                               Content="Select PDF..."
+                               Content="{Binding SelectPdfText}"
+                               Icon="{ui:SymbolIcon FolderOpen24}"
+                               Padding="14,8"
                                Command="{Binding BrowseWordInputPdfCommand}" />
                 </Grid>
 
-                <TextBlock Text="Output Word File (.docx)" FontWeight="SemiBold" Margin="0,0,0,6" />
-                <Grid Margin="0,0,0,16">
+                <!-- Output Word -->
+                <TextBlock Text="{Binding OutputWordLabel}"
+                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                           Margin="0,0,0,6" />
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="10" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0"
                                 PlaceholderText="Default: same folder as source PDF (no overwrite)"
                                 Text="{Binding WordOutputDocx, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button Grid.Column="2"
-                               Content="Save As..."
+                               Content="{Binding SaveAsText}"
+                               Icon="{ui:SymbolIcon Save24}"
+                               Padding="14,8"
                                Command="{Binding BrowseWordOutputDocxCommand}" />
                 </Grid>
-
-                <ui:Button Content="Convert to Word"
-                           Appearance="Primary"
-                           Command="{Binding ConvertToWordCommand}" />
             </StackPanel>
-        </ui:Card>
+        </Border>
 
-        <TextBlock Text="{Binding StatusMessage}"
-                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                   TextWrapping="Wrap" />
-    </StackPanel>
+        <!-- Status Line -->
+        <Border Grid.Row="2"
+                Style="{DynamicResource Glass.CardBorderStyle}"
+                Padding="14,10"
+                Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Info20"
+                               FontSize="15"
+                               Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Converted History Glass Card -->
+        <Border Grid.Row="3"
+                Style="{DynamicResource Glass.CardBorderStyle}"
+                Padding="18,16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="{Binding ConvertedFilesTitle}"
+                           Style="{DynamicResource Glass.SectionHeaderTextStyle}"
+                           Margin="0,0,0,12" />
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding ConvertedFiles}"
+                          Style="{DynamicResource Glass.ReadOnlyDataGridStyle}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          RowHeight="42">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Time" Binding="{Binding ConvertedAt}" Width="84" />
+                        <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="1.2*" />
+                        <DataGridTextColumn Header="Output Path" Binding="{Binding OutputPath}" Width="2*" />
+                        <DataGridTemplateColumn Header="Actions" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0">
+                                        <ui:Button Content="Open"
+                                                   Appearance="Primary"
+                                                   Padding="12,5"
+                                                   Margin="0,0,6,0"
+                                                   Command="{Binding DataContext.OpenConvertedFileCommand, ElementName=RootControl}"
+                                                   CommandParameter="{Binding OutputPath}" />
+                                        <ui:Button Content="Folder"
+                                                   Padding="12,5"
+                                                   Command="{Binding DataContext.OpenContainingFolderCommand, ElementName=RootControl}"
+                                                   CommandParameter="{Binding OutputPath}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>
