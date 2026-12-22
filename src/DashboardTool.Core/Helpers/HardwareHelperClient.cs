@@ -17,6 +17,7 @@ public static class HardwareHelperClient
     private static readonly string PipeName = $"DashboardTool.HardwareHelper.{Environment.ProcessId}";
     private static Process? _helperProcess;
     private static bool _userDeclinedUac;
+    private static bool _helperStartupFailed;
 
     public static async Task<string?> SendRequestAsync(object payload, CancellationToken cancellationToken = default)
     {
@@ -29,7 +30,7 @@ public static class HardwareHelperClient
         await SyncLock.WaitAsync(cancellationToken);
         try
         {
-            if (_userDeclinedUac)
+            if (_userDeclinedUac || _helperStartupFailed)
             {
                 return null;
             }
@@ -67,6 +68,8 @@ public static class HardwareHelperClient
             {
                 if (_helperProcess.HasExited)
                 {
+                    // Prevent endless UAC prompt loops if the helper exits immediately on startup
+                    _helperStartupFailed = true;
                     return null;
                 }
 

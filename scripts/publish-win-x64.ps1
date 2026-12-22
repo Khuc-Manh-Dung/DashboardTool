@@ -36,13 +36,13 @@ if (Test-Path $legacyHelperDir) {
     Remove-Item -Path $legacyHelperDir -Recurse -Force
 }
 
-Write-Host "3. Publishing DashboardTool.HardwareHelper (framework-dependent, sharing app runtime)..."
+Write-Host "3. Publishing DashboardTool.HardwareHelper (self-contained staged, deduplicated into app root)..."
 $helperStageDir = Join-Path $env:TEMP ("DashboardTool-HelperStage-" + [Guid]::NewGuid().ToString("N"))
 try {
     & $dotnet publish "$root\src\DashboardTool.HardwareHelper\DashboardTool.HardwareHelper.csproj" `
         -c $Configuration `
         -r win-x64 `
-        --self-contained false `
+        --self-contained true `
         -p:PublishTrimmed=false `
         -p:DebugType=none `
         -p:DebugSymbols=false `
@@ -50,7 +50,10 @@ try {
 
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    # Copy helper files into the app root so it shares hostfxr.dll/coreclr.dll/BCL directly
+    # Copy helper files into the app root WITHOUT duplicating .NET runtime files that
+    # DashboardTool.App already ships in the exact same directory. Because HardwareHelper
+    # was published self-contained, its native deps.json/runtimeconfig.json/exe resolve
+    # coreclr.dll and hostfxr.dll directly from this shared directory.
     Get-ChildItem -Path $helperStageDir -Recurse -File | ForEach-Object {
         $rel = $_.FullName.Substring($helperStageDir.Length).TrimStart('\', '/')
         $dest = Join-Path $OutputDir $rel
@@ -62,24 +65,6 @@ try {
             Copy-Item -Path $_.FullName -Destination $dest -Force
         }
     }
-
-    # Embed includedFrameworks from DashboardTool.App.runtimeconfig.json so the helper
-    # can boot completely self-contained even on machines with NO .NET runtime installed.
-    $appRcPath = Join-Path $OutputDir "DashboardTool.App.runtimeconfig.json"
-    $helperRcPath = Join-Path $OutputDir "DashboardTool.HardwareHelper.runtimeconfig.json"
-    if ((Test-Path $appRcPath) -and (Test-Path $helperRcPath)) {
-        $appRc = Get-Content $appRcPath -Raw | ConvertFrom-Json
-        $helperRc = Get-Content $helperRcPath -Raw | ConvertFrom-Json
-        if ($appRc.runtimeOptions.includedFrameworks) {
-            $coreFramework = $appRc.runtimeOptions.includedFrameworks | Where-Object { $_.name -eq "Microsoft.NETCore.App" }
-            if ($coreFramework) {
-                $helperRc.runtimeOptions.PSObject.Properties.Remove("framework")
-                $helperRc.runtimeOptions.PSObject.Properties.Remove("frameworks")
-                $helperRc.runtimeOptions | Add-Member -NotePropertyName "includedFrameworks" -NotePropertyValue @($coreFramework) -Force
-                $helperRc | ConvertTo-Json -Depth 10 | Set-Content -Path $helperRcPath -Encoding UTF8
-            }
-        }
-    }
 }
 finally {
     if (Test-Path $helperStageDir) {
@@ -88,10 +73,11 @@ finally {
 }
 
 Write-Host "4. Removing non-win-x64 native runtimes, unused locales, and debug symbols..."
+$keepRids = @("win", "win-x64")
 $pluginsDir = Join-Path $OutputDir "Plugins"
 if (Test-Path $pluginsDir) {
     Get-ChildItem -Path $pluginsDir -Directory -Recurse |
-        Where-Object { $_.Parent.Name -eq "runtimes" -and $_.Name -ne "win-x64" } |
+        Where-Object { $_.Parent.Name -eq "runtimes" -and ($keepRids -notcontains $_.Name) } |
         ForEach-Object { Remove-Item -Path $_.FullName -Recurse -Force }
 }
 
