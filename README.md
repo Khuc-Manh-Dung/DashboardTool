@@ -16,13 +16,13 @@
 - Bộ cài đã đóng gói sẵn driver **PawnIO** giúp đọc cảm biến nhiệt độ đầy đủ hơn.
 - Hỗ trợ làm mới thủ công và xuất báo cáo cấu hình ra tệp `.txt` (tự động gắn tên máy, không ghi đè tệp cũ).
 
-![Thông tin máy](docs/screenshots/system-info.jpg?v=3)
+![Thông tin máy](docs/screenshots/system-info.jpg?v=4)
 
 ### 2. Sức khỏe ổ đĩa
 - Kiểm tra tình trạng sức khỏe ổ cứng/SSD (`PASSED`/`FAILED`, % tuổi thọ còn lại), **nhiệt độ cập nhật liên tục**, **số giờ chạy**, **số lần bật**, **tổng dung lượng đọc/ghi**.
 - Hiển thị bảng thông số **SMART** chi tiết và cảnh báo khi có dấu hiệu bất thường.
 
-![Sức khỏe ổ đĩa](docs/screenshots/disk-health.jpg?v=3)
+![Sức khỏe ổ đĩa](docs/screenshots/disk-health.jpg?v=4)
 
 ### 3. Chuyển đổi ảnh
 - Chuyển đổi hàng loạt ảnh **JPG, PNG, WebP, HEIC** sang **PNG, JPG, WebP** (mặc định xuất **PNG** về thư mục **Downloads**).
