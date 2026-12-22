@@ -12,8 +12,14 @@ public static class AdminHelper
 {
     public static string? ResolveHardwareHelperPath()
     {
-        var candidate = Path.Combine(AppContext.BaseDirectory, "HardwareHelper", "DashboardTool.HardwareHelper.exe");
-        return File.Exists(candidate) ? candidate : null;
+        var sameDirCandidate = Path.Combine(AppContext.BaseDirectory, "DashboardTool.HardwareHelper.exe");
+        if (File.Exists(sameDirCandidate))
+        {
+            return sameDirCandidate;
+        }
+
+        var subDirCandidate = Path.Combine(AppContext.BaseDirectory, "HardwareHelper", "DashboardTool.HardwareHelper.exe");
+        return File.Exists(subDirCandidate) ? subDirCandidate : null;
     }
     public static bool IsRunAsAdmin()
     {
