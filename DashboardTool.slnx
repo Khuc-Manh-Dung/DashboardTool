@@ -3,9 +3,11 @@
     <Project Path="src/DashboardTool.App/DashboardTool.App.csproj" />
     <Project Path="src/DashboardTool.Core/DashboardTool.Core.csproj" />
     <Project Path="src/DashboardTool.HardwareHelper/DashboardTool.HardwareHelper.csproj" />
+    <Project Path="src/DashboardTool.VietnameseEncoding/DashboardTool.VietnameseEncoding.csproj" />
   </Folder>
   <Folder Name="/src/Plugins/">
     <Project Path="src/Plugins/DashboardTool.Plugin.DiskHealth/DashboardTool.Plugin.DiskHealth.csproj" />
+    <Project Path="src/Plugins/DashboardTool.Plugin.FontFixer/DashboardTool.Plugin.FontFixer.csproj" />
     <Project Path="src/Plugins/DashboardTool.Plugin.ImageConverter/DashboardTool.Plugin.ImageConverter.csproj" />
     <Project Path="src/Plugins/DashboardTool.Plugin.PdfTools/DashboardTool.Plugin.PdfTools.csproj" />
     <Project Path="src/Plugins/DashboardTool.Plugin.QrGenerator/DashboardTool.Plugin.QrGenerator.csproj" />
@@ -14,9 +16,11 @@
   <Folder Name="/tests/">
     <Project Path="tests/DashboardTool.Core.Tests/DashboardTool.Core.Tests.csproj" />
     <Project Path="tests/DashboardTool.Plugin.DiskHealth.Tests/DashboardTool.Plugin.DiskHealth.Tests.csproj" />
+    <Project Path="tests/DashboardTool.Plugin.FontFixer.Tests/DashboardTool.Plugin.FontFixer.Tests.csproj" />
     <Project Path="tests/DashboardTool.Plugin.ImageConverter.Tests/DashboardTool.Plugin.ImageConverter.Tests.csproj" />
     <Project Path="tests/DashboardTool.Plugin.PdfTools.Tests/DashboardTool.Plugin.PdfTools.Tests.csproj" />
     <Project Path="tests/DashboardTool.Plugin.QrGenerator.Tests/DashboardTool.Plugin.QrGenerator.Tests.csproj" />
     <Project Path="tests/DashboardTool.Plugin.SystemInfo.Tests/DashboardTool.Plugin.SystemInfo.Tests.csproj" />
+    <Project Path="tests/DashboardTool.VietnameseEncoding.Tests/DashboardTool.VietnameseEncoding.Tests.csproj" />
   </Folder>
 </Solution>

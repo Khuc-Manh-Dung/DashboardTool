@@ -12,9 +12,10 @@
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica">
     <Grid Background="{DynamicResource Glass.WindowBackgroundBrush}">
-        <!-- Subtle Neutral Ambient Light Wash -->
-        <Border Background="{DynamicResource Glass.AmbientGlowTopBrush}" IsHitTestVisible="False" />
-        <Border Background="{DynamicResource Glass.AmbientGlowBottomBrush}" IsHitTestVisible="False" />
+        <!-- Soft Pastel Blue / Violet / Rose Ambient Orbs -->
+        <Border x:Name="AmbientGlowTop" Background="{DynamicResource Glass.AmbientGlowTopBrush}" IsHitTestVisible="False" />
+        <Border x:Name="AmbientGlowMid" Background="{DynamicResource Glass.AmbientGlowMidBrush}" IsHitTestVisible="False" />
+        <Border x:Name="AmbientGlowBottom" Background="{DynamicResource Glass.AmbientGlowBottomBrush}" IsHitTestVisible="False" />
 
         <Grid>
             <Grid.RowDefinitions>
@@ -44,15 +45,27 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Floating Translucent Glass Sidebar -->
-                <Border Grid.Column="0" Style="{StaticResource Glass.SidebarBorderStyle}">
-                    <Grid x:Name="SidebarRootGrid" ClipToBounds="True">
+                <!-- Floating Translucent Glass Sidebar (pure outside-only soft halo + clear white glass) -->
+                <Grid Grid.Column="0">
+                    <Border Margin="-5,-3,-5,-7" CornerRadius="29" BorderThickness="3" BorderBrush="{DynamicResource Glass.HaloFarBrush}" Background="Transparent" IsHitTestVisible="False" />
+                    <Border Margin="-2,-1,-2,-4" CornerRadius="26" BorderThickness="2" BorderBrush="{DynamicResource Glass.HaloMidBrush}" Background="Transparent" IsHitTestVisible="False" />
+                    <Border Margin="-1,0,-1,-2" CornerRadius="25" BorderThickness="1" BorderBrush="{DynamicResource Glass.HaloNearBrush}" Background="Transparent" IsHitTestVisible="False" />
+
+                    <Border Style="{StaticResource Glass.SidebarBorderStyle}" Padding="0">
+                    <Grid>
+                        <!-- Curved Top Specular Sheen spanning full sidebar edge -->
+                        <Border CornerRadius="23"
+                                Background="{DynamicResource Glass.TopSheenBrush}"
+                                IsHitTestVisible="False" />
+
+                        <Grid x:Name="SidebarRootGrid" Margin="14" ClipToBounds="True">
                         <!-- Shared Animated Liquid Glass Active Navigation Indicator -->
                         <Border x:Name="ActiveNavIndicator"
                                 VerticalAlignment="Top"
                                 HorizontalAlignment="Stretch"
                                 Height="38"
                                 CornerRadius="12"
+                                RenderTransformOrigin="0.5,0.5"
                                 Background="{DynamicResource Glass.ActiveIndicatorBackgroundBrush}"
                                 BorderBrush="{DynamicResource Glass.ActiveIndicatorBorderBrush}"
                                 BorderThickness="1"
@@ -61,15 +74,14 @@
                                 Opacity="0">
                             <Border.RenderTransform>
                                 <TransformGroup>
-                                    <ScaleTransform x:Name="ActiveNavIndicatorScale" ScaleY="1" CenterY="19" />
+                                    <ScaleTransform x:Name="ActiveNavIndicatorScale" ScaleX="1" ScaleY="1" />
                                     <TranslateTransform x:Name="ActiveNavIndicatorTransform" Y="0" />
                                 </TransformGroup>
                             </Border.RenderTransform>
-                            <!-- Subtle top specular highlight -->
-                            <Border Height="1"
-                                    VerticalAlignment="Top"
-                                    Margin="12,0"
-                                    Background="{DynamicResource Glass.ActiveIndicatorTopHighlightBrush}" />
+                            <!-- Soft curved inner specular sheen (follows rounded pill without harsh flat line) -->
+                            <Border CornerRadius="11"
+                                    Background="{DynamicResource Glass.ActiveIndicatorTopHighlightBrush}"
+                                    IsHitTestVisible="False" />
                         </Border>
 
                         <Grid Panel.ZIndex="1">
@@ -157,7 +169,9 @@
                             </Border>
                         </Grid>
                     </Grid>
-                </Border>
+                    </Grid>
+                    </Border>
+                </Grid>
 
                 <!-- Main Content Area -->
                 <Grid Grid.Column="2">
@@ -166,33 +180,44 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Glass Page Header -->
-                    <Border Grid.Row="0"
-                            Style="{StaticResource Glass.CardBorderStyle}"
-                            MinHeight="68"
-                            Padding="22,14"
-                            Margin="0,0,0,14">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding CurrentTitle}"
-                                       FontSize="22"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
-                            <TextBlock Text="{Binding CurrentSubtitle}"
-                                       FontSize="12.5"
-                                       Foreground="{DynamicResource Glass.TextSecondaryBrush}"
-                                       Margin="0,3,0,0">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Style.Triggers>
-                                            <Trigger Property="Text" Value="">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
+                    <!-- Compact Glass Page Header (radius 24, pure outside halo, exact edge alignment) -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Border Margin="-4,-2,-4,-6" CornerRadius="28" BorderThickness="3" BorderBrush="{DynamicResource Glass.HaloFarBrush}" Background="Transparent" IsHitTestVisible="False" />
+                        <Border Margin="-2,-1,-2,-3" CornerRadius="26" BorderThickness="2" BorderBrush="{DynamicResource Glass.HaloMidBrush}" Background="Transparent" IsHitTestVisible="False" />
+                        <Border Margin="-1,0,-1,-1.5" CornerRadius="25" BorderThickness="1" BorderBrush="{DynamicResource Glass.HaloNearBrush}" Background="Transparent" IsHitTestVisible="False" />
+
+                        <Border Style="{StaticResource Glass.LargePanelBorderStyle}"
+                                MinHeight="50"
+                                Padding="0">
+                            <Grid>
+                                <!-- Soft Curved Top Specular Sheen -->
+                                <Border CornerRadius="23"
+                                        Background="{DynamicResource Glass.TopSheenBrush}"
+                                        IsHitTestVisible="False" />
+
+                                <StackPanel VerticalAlignment="Center" Margin="20,9">
+                                    <TextBlock Text="{Binding CurrentTitle}"
+                                               FontSize="18.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding CurrentSubtitle}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                                               Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Text" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
 
                     <!-- Active View Host -->
                     <ContentControl Grid.Row="1"

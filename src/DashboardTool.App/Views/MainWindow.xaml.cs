@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using DashboardTool.App.Services;
 using DashboardTool.App.ViewModels;
 using Wpf.Ui.Controls;
 
@@ -22,6 +23,7 @@ public partial class MainWindow : FluentWindow
 
         Loaded += (_, _) =>
         {
+            ApplyAmbientGlowFallback();
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => UpdateActiveNavIndicator(animate: false));
         };
 
@@ -56,8 +58,17 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    private void ApplyAmbientGlowFallback()
+    {
+        var visibility = ThemeService.IsTransparencyEnabled() ? Visibility.Visible : Visibility.Collapsed;
+        AmbientGlowTop.Visibility = visibility;
+        AmbientGlowMid.Visibility = visibility;
+        AmbientGlowBottom.Visibility = visibility;
+    }
+
     private void UpdateActiveNavIndicator(bool animate)
     {
+        animate = animate && ThemeService.AreAnimationsEnabled();
         var activeButton = ResolveActiveNavButton();
         UpdateNavButtonTags(activeButton);
 
@@ -83,11 +94,12 @@ public partial class MainWindow : FluentWindow
             ActiveNavIndicatorTransform.BeginAnimation(TranslateTransform.YProperty, null);
             ActiveNavIndicatorTransform.Y = targetY;
 
+            ActiveNavIndicatorScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             ActiveNavIndicatorScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            ActiveNavIndicatorScale.ScaleX = 1.0;
             ActiveNavIndicatorScale.ScaleY = 1.0;
 
             ActiveNavIndicator.Height = targetHeight;
-            ActiveNavIndicatorScale.CenterY = targetHeight * 0.5;
 
             ActiveNavIndicator.BeginAnimation(OpacityProperty, null);
             ActiveNavIndicator.Opacity = 1;
@@ -99,37 +111,48 @@ public partial class MainWindow : FluentWindow
         if (Math.Abs(ActiveNavIndicator.Height - targetHeight) > 0.5)
         {
             ActiveNavIndicator.Height = targetHeight;
-            ActiveNavIndicatorScale.CenterY = targetHeight * 0.5;
         }
 
         var distance = Math.Abs(targetY - ActiveNavIndicatorTransform.Y);
-        var durationMs = Math.Clamp(320 + distance * 0.25, 340, 480);
+        var durationMs = Math.Clamp(340 + distance * 0.30, 380, 560);
 
-        var slideAnimation = new DoubleAnimation
+        // Fluid Apple-like spring glide using cubic bezier spline (fast launch, silky deceleration)
+        var slideAnimation = new DoubleAnimationUsingKeyFrames
         {
-            To = targetY,
-            Duration = TimeSpan.FromMilliseconds(durationMs),
-            EasingFunction = new ExponentialEase
-            {
-                EasingMode = EasingMode.EaseOut,
-                Exponent = 5.0
-            }
+            Duration = TimeSpan.FromMilliseconds(durationMs)
         };
+        slideAnimation.KeyFrames.Add(new SplineDoubleKeyFrame(
+            targetY,
+            KeyTime.FromPercent(1.0),
+            new KeySpline(0.22, 1.0, 0.36, 1.0)));
         Timeline.SetDesiredFrameRate(slideAnimation, 120);
         ActiveNavIndicatorTransform.BeginAnimation(TranslateTransform.YProperty, slideAnimation);
 
-        // Subtle liquid stretch during glide (pure RenderTransform, zero layout cost)
-        if (distance > 12)
+        // Subtle liquid droplet stretch & volume conservation (pure GPU RenderTransform, zero layout cost)
+        if (distance > 10)
         {
-            var stretchAmount = Math.Min(1.0 + distance * 0.00045, 1.12);
-            var stretchAnimation = new DoubleAnimationUsingKeyFrames();
-            stretchAnimation.KeyFrames.Add(new EasingDoubleKeyFrame(stretchAmount, KeyTime.FromPercent(0.28),
-                new CubicEase { EasingMode = EasingMode.EaseOut }));
-            stretchAnimation.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0),
-                new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 4.0 }));
-            stretchAnimation.Duration = TimeSpan.FromMilliseconds(durationMs);
-            Timeline.SetDesiredFrameRate(stretchAnimation, 120);
-            ActiveNavIndicatorScale.BeginAnimation(ScaleTransform.ScaleYProperty, stretchAnimation);
+            var stretchY = Math.Min(1.0 + distance * 0.0005, 1.14);
+            var squashX = Math.Max(1.0 - distance * 0.00006, 0.98);
+
+            var scaleYAnim = new DoubleAnimationUsingKeyFrames
+            {
+                Duration = TimeSpan.FromMilliseconds(durationMs)
+            };
+            scaleYAnim.KeyFrames.Add(new SplineDoubleKeyFrame(stretchY, KeyTime.FromPercent(0.24), new KeySpline(0.2, 0.9, 0.35, 1.0)));
+            scaleYAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.975, KeyTime.FromPercent(0.68), new KeySpline(0.35, 0.0, 0.25, 1.0)));
+            scaleYAnim.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0), new KeySpline(0.25, 1.0, 0.4, 1.0)));
+            Timeline.SetDesiredFrameRate(scaleYAnim, 120);
+            ActiveNavIndicatorScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleYAnim);
+
+            var scaleXAnim = new DoubleAnimationUsingKeyFrames
+            {
+                Duration = TimeSpan.FromMilliseconds(durationMs)
+            };
+            scaleXAnim.KeyFrames.Add(new SplineDoubleKeyFrame(squashX, KeyTime.FromPercent(0.24), new KeySpline(0.2, 0.9, 0.35, 1.0)));
+            scaleXAnim.KeyFrames.Add(new SplineDoubleKeyFrame(1.008, KeyTime.FromPercent(0.68), new KeySpline(0.35, 0.0, 0.25, 1.0)));
+            scaleXAnim.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0), new KeySpline(0.25, 1.0, 0.4, 1.0)));
+            Timeline.SetDesiredFrameRate(scaleXAnim, 120);
+            ActiveNavIndicatorScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleXAnim);
         }
 
         AnimateIndicatorOpacity(1, animate: true);
@@ -137,7 +160,7 @@ public partial class MainWindow : FluentWindow
 
     private void AnimateIndicatorOpacity(double targetOpacity, bool animate)
     {
-        if (!animate)
+        if (!animate || !ThemeService.AreAnimationsEnabled())
         {
             ActiveNavIndicator.BeginAnimation(OpacityProperty, null);
             ActiveNavIndicator.Opacity = targetOpacity;

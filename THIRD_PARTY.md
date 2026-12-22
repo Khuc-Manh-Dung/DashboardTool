@@ -29,3 +29,10 @@ Dashboard Tool chạy hoàn toàn offline và sử dụng các thư viện mã n
 - **smartmontools (`smartctl.exe`)**: Giấy phép **GPL-2.0-or-later**. Nếu bạn đặt bản portable `smartctl.exe` vào thư mục `Plugins/DashboardTool.Plugin.DiskHealth/tools/` khi phân phối, cần tuân thủ điều khoản GPLv2+ của smartmontools.
 - **PawnIO**: Driver đọc cảm biến phần cứng cho `LibreHardwareMonitorLib` (người dùng tự cài đặt khi cần đọc nhiệt độ CPU/Mainboard ở quyền Admin).
 - **Microsoft Word (COM)**: Dùng tự động hóa Word cài sẵn trên máy Windows nếu có; không đóng gói kèm bộ cài.
+
+## 4. Bảng mã chuyển đổi tiếng Việt (plugin Sửa lỗi font tiếng Việt)
+
+- **TCVN3 (ABC / TCVN 5712:1993 VN3)**: Tiêu chuẩn quốc gia TCVN 5712:1993, đối chiếu bảng ánh xạ công khai của **VietUnicode** (`https://vietunicode.sourceforge.net/`) và **UniKey** (Phạm Kim Long). Lưu ý giới hạn chuẩn: TCVN3 mã hóa 67 chữ thường và 7 chữ hoa đặc biệt (`Ă Â Ê Ô Ơ Ư Đ`); chữ hoa có dấu thanh phụ thuộc font `.VnXXXH`.
+- **VNI Windows**: Bảng mã VNI Software Co., đối chiếu từ **VietUnicode** và **UniKey** (đủ 134 ký tự hoa/thường).
+- **Unicode tổ hợp (NFD → NFC)**: Theo tiêu chuẩn **Unicode Standard Annex #15 (UAX #15)**, giấy phép **Unicode License v3**, thực hiện qua API `string.Normalize(NormalizationForm.FormC)` của .NET.
+- **UTF-8 đọc nhầm Windows-1252 (CP1252)**: Sử dụng `System.Text.CodePagesEncodingProvider` tích hợp sẵn của .NET (MIT License).

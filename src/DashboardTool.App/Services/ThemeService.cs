@@ -1,11 +1,13 @@
 using System.Windows;
+using Microsoft.Win32;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
 namespace DashboardTool.App.Services;
 
 /// <summary>
-/// Manages Light/Dark Fluent & Liquid Glass theme switching.
+/// Manages Light/Dark Fluent &amp; Liquid Glass theme switching,
+/// including automatic solid fallback when Windows transparency effects are disabled.
 /// </summary>
 public sealed class ThemeService
 {
@@ -14,13 +16,31 @@ public sealed class ThemeService
 
     public bool IsDarkTheme { get; private set; }
 
+    public static bool IsTransparencyEnabled()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            var value = key?.GetValue("EnableTransparency");
+            return value is not int intValue || intValue != 0;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    public static bool AreAnimationsEnabled() => SystemParameters.ClientAreaAnimation;
+
     public void ApplyTheme(bool isDark)
     {
         IsDarkTheme = isDark;
         var theme = isDark ? ApplicationTheme.Dark : ApplicationTheme.Light;
-        ApplicationThemeManager.Apply(theme, WindowBackdropType.Mica, updateAccent: true);
+        var backdrop = IsTransparencyEnabled() ? WindowBackdropType.Mica : WindowBackdropType.None;
+        ApplicationThemeManager.Apply(theme, backdrop, updateAccent: true);
 
         SwapLiquidGlassDictionary(isDark ? DarkThemeUri : LightThemeUri);
+        ApplyTransparencyFallbackIfNeeded();
     }
 
     private static void SwapLiquidGlassDictionary(Uri targetUri)
@@ -40,6 +60,26 @@ public sealed class ThemeService
                 merged[i] = new ResourceDictionary { Source = targetUri };
                 return;
             }
+        }
+    }
+
+    private static void ApplyTransparencyFallbackIfNeeded()
+    {
+        if (IsTransparencyEnabled() || Application.Current is not { } app)
+        {
+            return;
+        }
+
+        var res = app.Resources;
+        if (res["Glass.SolidWindowFallbackBrush"] is System.Windows.Media.Brush windowFallback)
+        {
+            res["Glass.WindowBackgroundBrush"] = windowFallback;
+        }
+
+        if (res["Glass.SolidSurfaceFallbackBrush"] is System.Windows.Media.Brush surfaceFallback)
+        {
+            res["Glass.SidebarBackgroundBrush"] = surfaceFallback;
+            res["Glass.CardBackgroundBrush"] = surfaceFallback;
         }
     }
 }

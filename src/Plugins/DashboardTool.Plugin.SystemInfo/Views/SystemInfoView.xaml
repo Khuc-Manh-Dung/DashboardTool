@@ -10,7 +10,10 @@
         </Grid.RowDefinitions>
 
         <!-- Glass Action Bar -->
-        <ui:Card Grid.Row="0" Padding="18,12" Margin="0,0,0,12">
+        <ContentControl Grid.Row="0"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="18,12"
+                        Margin="0,4,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -39,7 +42,7 @@
                     </ui:Button>
                 </StackPanel>
             </Grid>
-        </ui:Card>
+        </ContentControl>
 
         <!-- Admin / PawnIO Warning -->
         <ui:InfoBar Grid.Row="1"
@@ -52,7 +55,7 @@
 
         <!-- Hardware Details -->
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,4,0">
+            <StackPanel Margin="0,2,0,6">
                 <!-- Summary Cards -->
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
@@ -61,10 +64,10 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <ui:Card Grid.Column="0">
+                    <ContentControl Grid.Column="0" Style="{DynamicResource Glass.PanelStyle}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="32" Height="32" CornerRadius="9"
+                                <Border Width="32" Height="32" CornerRadius="10"
                                         Background="{DynamicResource Glass.IconBadgeBrush}"
                                         BorderBrush="{DynamicResource Glass.IconBadgeBorderBrush}"
                                         BorderThickness="1" Margin="0,0,10,0">
@@ -89,12 +92,12 @@
                                            Foreground="{DynamicResource Glass.TextPrimaryBrush}" />
                             </Border>
                         </StackPanel>
-                    </ui:Card>
+                    </ContentControl>
 
-                    <ui:Card Grid.Column="2">
+                    <ContentControl Grid.Column="2" Style="{DynamicResource Glass.PanelStyle}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="32" Height="32" CornerRadius="9"
+                                <Border Width="32" Height="32" CornerRadius="10"
                                         Background="{DynamicResource Glass.IconBadgeBrush}"
                                         BorderBrush="{DynamicResource Glass.IconBadgeBorderBrush}"
                                         BorderThickness="1" Margin="0,0,10,0">
@@ -114,11 +117,11 @@
                                        FontSize="12.5"
                                        Foreground="{DynamicResource Glass.TextSecondaryBrush}" />
                         </StackPanel>
-                    </ui:Card>
+                    </ContentControl>
                 </Grid>
 
                 <!-- RAM -->
-                <ui:Card Margin="0,0,0,12">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{Binding TotalRamText, StringFormat=RAM ({0})}"
                                    FontWeight="SemiBold"
@@ -137,10 +140,10 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
-                </ui:Card>
+                </ContentControl>
 
                 <!-- GPU -->
-                <ui:Card Margin="0,0,0,12">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{Binding GpuTitle}"
                                    FontWeight="SemiBold"
@@ -159,10 +162,10 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
-                </ui:Card>
+                </ContentControl>
 
                 <!-- Temperature Sensors -->
-                <ui:Card>
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}">
                     <StackPanel>
                         <TextBlock Text="{Binding TempsTitle}"
                                    FontWeight="SemiBold"
@@ -180,7 +183,7 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
-                </ui:Card>
+                </ContentControl>
             </StackPanel>
         </ScrollViewer>
     </Grid>

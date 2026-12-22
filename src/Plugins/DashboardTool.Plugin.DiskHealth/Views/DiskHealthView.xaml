@@ -10,7 +10,7 @@
         </Grid.RowDefinitions>
 
         <!-- Glass Toolbar -->
-        <ui:Card Grid.Row="0" Padding="18,12" Margin="0,0,0,12">
+        <ContentControl Grid.Row="0" Style="{DynamicResource Glass.PanelStyle}" Padding="18,12" Margin="0,4,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -31,7 +31,7 @@
                     </ui:Button.Icon>
                 </ui:Button>
             </Grid>
-        </ui:Card>
+        </ContentControl>
 
         <!-- Warning Banner -->
         <ui:InfoBar Grid.Row="1"
@@ -51,7 +51,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Drive List -->
-            <ui:Card Grid.Column="0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl Grid.Column="0" Style="{DynamicResource Glass.PanelStyle}" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -137,7 +137,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </Grid>
-            </ui:Card>
+            </ContentControl>
 
             <!-- Selected Drive SMART Details -->
             <Grid Grid.Column="2">
@@ -148,7 +148,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Drive Summary Card -->
-                <ui:Card Grid.Row="0" Margin="0,0,0,12">
+                <ContentControl Grid.Row="0" Style="{DynamicResource Glass.PanelStyle}" Margin="0,0,0,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -194,7 +194,7 @@
                             <TextBlock Text="{Binding SelectedDrive.TotalHostWritesText, StringFormat=Total Writes: {0}, FallbackValue=Total Writes: N/A}" FontSize="12" Foreground="{DynamicResource Glass.TextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
-                </ui:Card>
+                </ContentControl>
 
                 <!-- Drive Warnings -->
                 <ui:InfoBar Grid.Row="1"
@@ -206,7 +206,7 @@
                             Margin="0,0,0,12" />
 
                 <!-- SMART Table -->
-                <ui:Card Grid.Row="2" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="14">
+                <ContentControl Grid.Row="2" Style="{DynamicResource Glass.PanelStyle}" Padding="14">
                     <DataGrid ItemsSource="{Binding SelectedDrive.Attributes}"
                               Style="{DynamicResource Glass.ReadOnlyDataGridStyle}"
                               AutoGenerateColumns="False"
@@ -221,7 +221,7 @@
                             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
                         </DataGrid.Columns>
                     </DataGrid>
-                </ui:Card>
+                </ContentControl>
             </Grid>
         </Grid>
     </Grid>

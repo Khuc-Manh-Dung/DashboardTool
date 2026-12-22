@@ -2,21 +2,26 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
-    <!-- Soft Glass Elevation Shadow -->
+    <!-- Shared Corner Radii Tokens -->
+    <CornerRadius x:Key="Glass.RadiusLarge">24</CornerRadius>
+    <CornerRadius x:Key="Glass.RadiusCard">20</CornerRadius>
+    <CornerRadius x:Key="Glass.RadiusButton">12</CornerRadius>
+
+    <!-- Wide, Ultra-Soft Glass Elevation Shadow (for legacy consumers) -->
     <DropShadowEffect x:Key="Glass.SoftShadow"
                       Color="{DynamicResource Glass.ShadowColor}"
-                      BlurRadius="14"
-                      ShadowDepth="2"
+                      BlurRadius="34"
+                      ShadowDepth="4"
                       Direction="270"
-                      Opacity="0.28" />
+                      Opacity="0.16" />
 
     <!-- Subtle Shadow for Shared Active Nav Indicator -->
     <DropShadowEffect x:Key="Glass.ActiveIndicatorShadow"
                       Color="{DynamicResource Glass.ShadowColor}"
-                      BlurRadius="10"
-                      ShadowDepth="1"
+                      BlurRadius="12"
+                      ShadowDepth="2"
                       Direction="270"
-                      Opacity="0.18" />
+                      Opacity="0.22" />
 
     <!-- Section Header Typography -->
     <Style x:Key="Glass.SectionHeaderTextStyle" TargetType="TextBlock">
@@ -33,24 +38,72 @@
         <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 
-    <!-- Frosted Glass Card Container (Border) -->
+    <!-- Shared Liquid Glass Panel (ContentControl — pure outside halo, radius 20, diagonal border, top sheen, crisp text) -->
+    <Style x:Key="Glass.PanelStyle" TargetType="ContentControl">
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <!-- Pure Outside-Only Soft Shadow Halo (strictly follows CornerRadius) -->
+                        <Border Margin="-4,-2,-4,-6" CornerRadius="24" BorderThickness="3" BorderBrush="{DynamicResource Glass.HaloFarBrush}" Background="Transparent" IsHitTestVisible="False" />
+                        <Border Margin="-2,-1,-2,-3" CornerRadius="22" BorderThickness="2" BorderBrush="{DynamicResource Glass.HaloMidBrush}" Background="Transparent" IsHitTestVisible="False" />
+                        <Border Margin="-1,0,-1,-1.5" CornerRadius="21" BorderThickness="1" BorderBrush="{DynamicResource Glass.HaloNearBrush}" Background="Transparent" IsHitTestVisible="False" />
+
+                        <Border CornerRadius="{StaticResource Glass.RadiusCard}"
+                                Background="{DynamicResource Glass.CardBackgroundBrush}"
+                                BorderBrush="{DynamicResource Glass.BorderBrush}"
+                                BorderThickness="1">
+                            <Grid>
+                                <!-- Soft Curved Top Specular Sheen -->
+                                <Border CornerRadius="19"
+                                        Background="{DynamicResource Glass.TopSheenBrush}"
+                                        IsHitTestVisible="False" />
+
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  SnapsToDevicePixels="True" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Frosted Glass Card Container (Border — standard card radius 20, no internal shadow bleed) -->
     <Style x:Key="Glass.CardBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Glass.CardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Glass.BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="{StaticResource Glass.RadiusCard}" />
         <Setter Property="Padding" Value="18" />
-        <Setter Property="Effect" Value="{StaticResource Glass.SoftShadow}" />
     </Style>
 
-    <!-- Glass Sidebar Container -->
+    <!-- Large Glass Shell Container (Sidebar / Header / Banner — radius 24, no internal shadow bleed) -->
+    <Style x:Key="Glass.LargePanelBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Glass.CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Glass.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Glass.RadiusLarge}" />
+        <Setter Property="Padding" Value="20,12" />
+    </Style>
+
+    <!-- Glass Sidebar Container (large block radius 24, no internal shadow bleed) -->
     <Style x:Key="Glass.SidebarBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Glass.SidebarBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Glass.BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="CornerRadius" Value="{StaticResource Glass.RadiusLarge}" />
         <Setter Property="Padding" Value="14" />
-        <Setter Property="Effect" Value="{StaticResource Glass.SoftShadow}" />
     </Style>
 
     <!-- Override WPF-UI Card to match Liquid Glass -->
@@ -75,9 +128,9 @@
         <Setter Property="Padding" Value="18" />
     </Style>
 
-    <!-- Override WPF-UI Button -->
+    <!-- Override WPF-UI Button (radius 12) -->
     <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="{StaticResource Glass.RadiusButton}" />
         <Setter Property="Padding" Value="14,8" />
         <Setter Property="FontWeight" Value="Medium" />
     </Style>

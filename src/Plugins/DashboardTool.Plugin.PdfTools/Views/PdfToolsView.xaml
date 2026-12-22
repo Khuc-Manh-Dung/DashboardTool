@@ -20,10 +20,10 @@
                     Margin="0,0,0,12" />
 
         <!-- Conversion Setup Glass Card -->
-        <Border Grid.Row="1"
-                Style="{DynamicResource Glass.CardBorderStyle}"
-                Padding="20,18"
-                Margin="0,0,0,14">
+        <ContentControl Grid.Row="1"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="20,18"
+                        Margin="0,4,0,14">
             <StackPanel>
                 <!-- Header row with monochrome badge + active provider pill -->
                 <Grid Margin="0,0,0,16">
@@ -104,13 +104,13 @@
                                Command="{Binding BrowseWordOutputDocxCommand}" />
                 </Grid>
             </StackPanel>
-        </Border>
+        </ContentControl>
 
         <!-- Status Line -->
-        <Border Grid.Row="2"
-                Style="{DynamicResource Glass.CardBorderStyle}"
-                Padding="14,10"
-                Margin="0,0,0,14">
+        <ContentControl Grid.Row="2"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="14,10"
+                        Margin="0,0,0,14">
             <StackPanel Orientation="Horizontal">
                 <ui:SymbolIcon Symbol="Info20"
                                FontSize="15"
@@ -123,12 +123,12 @@
                            TextWrapping="Wrap"
                            VerticalAlignment="Center" />
             </StackPanel>
-        </Border>
+        </ContentControl>
 
         <!-- Converted History Glass Card -->
-        <Border Grid.Row="3"
-                Style="{DynamicResource Glass.CardBorderStyle}"
-                Padding="18,16">
+        <ContentControl Grid.Row="3"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="18,16">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -171,6 +171,6 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
-        </Border>
+        </ContentControl>
     </Grid>
 </UserControl>

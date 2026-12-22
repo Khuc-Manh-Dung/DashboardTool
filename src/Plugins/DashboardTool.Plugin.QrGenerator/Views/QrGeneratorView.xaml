@@ -11,11 +11,11 @@
 
         <!-- Left: Content Type & Inputs -->
         <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,4,0">
+            <StackPanel Margin="0,4,0,6">
                 <!-- Content Type, Style & Center Logo -->
-                <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                        Padding="20,18"
-                        Margin="0,0,0,14">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                                Padding="20,18"
+                                Margin="0,0,0,14">
                     <StackPanel>
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
@@ -67,12 +67,12 @@
                                        Command="{Binding ClearLogoCommand}" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
                 <!-- Mode 1: Text / Link -->
-                <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                        Padding="20,18"
-                        Visibility="{Binding IsTextMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                                Padding="20,18"
+                                Visibility="{Binding IsTextMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
                         <TextBlock Text="{Binding TextUrlLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
@@ -84,12 +84,12 @@
                                     MinHeight="128"
                                     TextWrapping="Wrap" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
                 <!-- Mode 2: Wi-Fi -->
-                <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                        Padding="20,18"
-                        Visibility="{Binding IsWifiMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                                Padding="20,18"
+                                Visibility="{Binding IsWifiMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
                         <TextBlock Text="Wi-Fi Name (SSID)"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
@@ -117,12 +117,12 @@
                                   Foreground="{DynamicResource Glass.TextPrimaryBrush}"
                                   IsChecked="{Binding WifiHidden}" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
                 <!-- Mode 3: vCard -->
-                <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                        Padding="20,18"
-                        Visibility="{Binding IsVCardMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                                Padding="20,18"
+                                Visibility="{Binding IsVCardMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
                         <TextBlock Text="Full Name *"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
@@ -185,12 +185,12 @@
                                    Margin="0,0,0,6" />
                         <ui:TextBox Text="{Binding VCardAddress, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
                 <!-- Mode 4: VietQR -->
-                <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                        Padding="20,18"
-                        Visibility="{Binding IsVietQrMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                                Padding="20,18"
+                                Visibility="{Binding IsVietQrMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
                         <TextBlock Text="Bank (NAPAS)"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
@@ -234,15 +234,15 @@
                         <ui:TextBox PlaceholderText="Payment description"
                                     Text="{Binding VietQrDescription, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
             </StackPanel>
         </ScrollViewer>
 
         <!-- Right: Live Preview & Export -->
-        <StackPanel Grid.Column="2">
-            <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                    Padding="20"
-                    Margin="0,0,0,14">
+        <StackPanel Grid.Column="2" Margin="0,4,0,0">
+            <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                            Padding="20"
+                            Margin="0,0,0,14">
                 <StackPanel>
                     <Border Background="#FFFFFF"
                             BorderBrush="{DynamicResource Glass.BorderBrush}"
@@ -256,10 +256,10 @@
                                Stretch="Uniform" />
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{DynamicResource Glass.CardBorderStyle}"
-                    Padding="16">
+            <ContentControl Style="{DynamicResource Glass.PanelStyle}"
+                            Padding="16">
                 <StackPanel>
                     <ui:Button Content="{Binding SavePngText}"
                                Appearance="Primary"
@@ -294,7 +294,7 @@
                                Foreground="{DynamicResource Glass.TextSecondaryBrush}"
                                TextWrapping="Wrap" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </Grid>
 </UserControl>

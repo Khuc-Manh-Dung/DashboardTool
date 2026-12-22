@@ -1,0 +1,225 @@
+<UserControl x:Class="DashboardTool.Plugin.FontFixer.Views.FontFixerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Controls Glass Bar -->
+        <ContentControl Grid.Row="0"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="18,14"
+                        Margin="0,4,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="260" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding SourceEncodingLabel}"
+                               Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                               VerticalAlignment="Center"
+                               Margin="0" />
+
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding EncodingOptions}"
+                              SelectedItem="{Binding SelectedEncoding, Mode=TwoWay}"
+                              DisplayMemberPath="DisplayName"
+                              VerticalAlignment="Center" />
+
+                    <CheckBox Grid.Column="4"
+                              Content="{Binding UpperCaseOptionText}"
+                              IsChecked="{Binding ConvertToUpperCase}"
+                              Foreground="{DynamicResource Glass.TextPrimaryBrush}"
+                              VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding DetectedHint}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+                        <ui:Button Content="{Binding PasteButtonText}"
+                                   Icon="{ui:SymbolIcon ClipboardPaste24}"
+                                   Command="{Binding PasteFromClipboardCommand}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="{Binding ConvertButtonText}"
+                                   Appearance="Primary"
+                                   Icon="{ui:SymbolIcon ArrowSwap24}"
+                                   Command="{Binding ConvertCommand}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="{Binding CopyButtonText}"
+                                   Icon="{ui:SymbolIcon Copy24}"
+                                   Command="{Binding CopyOutputCommand}"
+                                   Margin="0,0,8,0" />
+                        <ui:Button Content="{Binding ClearButtonText}"
+                                   Icon="{ui:SymbolIcon Delete24}"
+                                   Command="{Binding ClearCommand}" />
+                    </WrapPanel>
+                </Grid>
+            </Grid>
+        </ContentControl>
+
+        <!-- Office File Conversion Glass Card (.docx / .xlsx) -->
+        <ContentControl Grid.Row="1"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="18,12"
+                        Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{Binding FileSectionTitle}"
+                           Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0" />
+
+                <ui:TextBox Grid.Column="2"
+                            Text="{Binding InputFilePath, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="Chọn tệp .docx, .doc, .xlsx hoặc .xls (không ghi đè tệp gốc)..." />
+
+                <ui:Button Grid.Column="4"
+                           Content="{Binding SelectFileButtonText}"
+                           Icon="{ui:SymbolIcon FolderOpen24}"
+                           Command="{Binding BrowseOfficeFileCommand}" />
+
+                <ui:Button Grid.Column="6"
+                           Content="{Binding ConvertFileButtonText}"
+                           Appearance="Primary"
+                           Icon="{ui:SymbolIcon DocumentArrowRight24}"
+                           Command="{Binding ConvertOfficeFileCommand}" />
+
+                <ui:Button Grid.Column="8"
+                           Content="{Binding OpenFileButtonText}"
+                           Icon="{ui:SymbolIcon Open24}"
+                           IsEnabled="{Binding HasLastConvertedFile}"
+                           Command="{Binding OpenConvertedFileCommand}" />
+
+                <ui:Button Grid.Column="10"
+                           Content="{Binding OpenFolderButtonText}"
+                           Icon="{ui:SymbolIcon Folder24}"
+                           IsEnabled="{Binding HasLastConvertedFile}"
+                           Command="{Binding OpenConvertedFolderCommand}" />
+            </Grid>
+        </ContentControl>
+
+        <!-- Warning InfoBar (lost '?' chars / TCVN3 uppercase notice) -->
+        <ui:InfoBar Grid.Row="2"
+                    Title="{Binding WarningTitle}"
+                    Message="{Binding WarningMessage}"
+                    Severity="Warning"
+                    IsOpen="{Binding HasWarning}"
+                    IsClosable="False"
+                    Margin="0,0,0,12" />
+
+        <!-- Two-Column Input & Preview Text Areas -->
+        <Grid Grid.Row="3" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ContentControl Grid.Column="0"
+                            Style="{DynamicResource Glass.PanelStyle}"
+                            Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               Text="{Binding InputLabel}"
+                               Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                               Margin="0,0,0,8" />
+                    <ui:TextBox Grid.Row="1"
+                                Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                                InputMethod.IsInputMethodEnabled="True"
+                                AcceptsReturn="True"
+                                TextWrapping="Wrap"
+                                VerticalContentAlignment="Top"
+                                VerticalScrollBarVisibility="Auto"
+                                PlaceholderText="Dán hoặc nhập văn bản bị lỗi font vào đây..." />
+                </Grid>
+            </ContentControl>
+
+            <ContentControl Grid.Column="2"
+                            Style="{DynamicResource Glass.PanelStyle}"
+                            Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               Text="{Binding OutputLabel}"
+                               Style="{DynamicResource Glass.FieldLabelTextStyle}"
+                               Margin="0,0,0,8" />
+                    <ui:TextBox Grid.Row="1"
+                                Text="{Binding OutputText, Mode=OneWay}"
+                                IsReadOnly="True"
+                                AcceptsReturn="True"
+                                TextWrapping="Wrap"
+                                VerticalContentAlignment="Top"
+                                VerticalScrollBarVisibility="Auto"
+                                PlaceholderText="Kết quả sau khi chuyển đổi sẽ hiển thị tại đây..." />
+                </Grid>
+            </ContentControl>
+        </Grid>
+
+        <!-- Status Glass Line -->
+        <ContentControl Grid.Row="4"
+                        Style="{DynamicResource Glass.PanelStyle}"
+                        Padding="14,10">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Info20"
+                               FontSize="15"
+                               Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource Glass.TextSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </ContentControl>
+    </Grid>
+</UserControl>
