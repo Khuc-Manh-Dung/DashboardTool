@@ -1,3 +1,4 @@
+using DashboardTool.Core.Services;
 using DashboardTool.Plugin.PdfTools.Interfaces;
 
 namespace DashboardTool.Plugin.PdfTools.Services;
@@ -18,7 +19,7 @@ public sealed class SmartPdfToWordConverter : IPdfToWordConverter
     }
 
     public string ProviderName => _ocrConverter.IsAvailable
-        ? $"{_textConverter.ProviderName} + OCR Tiếng Việt"
+        ? $"{_textConverter.ProviderName} + {AppLanguageManager.T("Vietnamese OCR", "OCR Tiếng Việt")}"
         : _textConverter.ProviderName;
 
     public bool IsAvailable => _textConverter.IsAvailable;

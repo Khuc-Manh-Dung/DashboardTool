@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -12,6 +13,7 @@ using Microsoft.Win32;
 namespace DashboardTool.Plugin.FontFixer.ViewModels;
 
 public sealed record EncodingOption(VietnameseEncodingType Encoding, string DisplayName);
+public sealed record ConvertedOfficeFileItem(string ConvertedAt, string FileName, string OutputPath);
 
 public sealed partial class FontFixerViewModel : ObservableObject
 {
@@ -65,6 +67,8 @@ public sealed partial class FontFixerViewModel : ObservableObject
     private string _lastConvertedFilePath = string.Empty;
 
     public bool HasLastConvertedFile => !string.IsNullOrWhiteSpace(LastConvertedFilePath) && File.Exists(LastConvertedFilePath);
+    public ObservableCollection<ConvertedOfficeFileItem> ConvertedFiles { get; } = [];
+    public string ConvertedFilesTitle => AppLanguageManager.T("Converted Files", "Danh sách tệp đã sửa font");
 
     public string FileSectionTitle => AppLanguageManager.T("Convert Word / Excel File", "Chuyển đổi tệp Word / Excel");
     public string SelectFileButtonText => AppLanguageManager.T("Select File...", "Chọn tệp...");
@@ -76,11 +80,44 @@ public sealed partial class FontFixerViewModel : ObservableObject
     public string InputLabel => AppLanguageManager.T("Input Text", "Văn bản nguồn");
     public string OutputLabel => AppLanguageManager.T("Converted Result (Preview)", "Kết quả sau chuyển đổi (Xem trước)");
     public string UpperCaseOptionText => AppLanguageManager.T("Convert to UPPERCASE (.VnXXXH)", "Chuyển thành chữ HOA (.VnXXXH)");
+    public string UpperCaseTooltip => AppLanguageManager.T(
+        "Enable only when the source text uses uppercase TCVN3 fonts (.VnTimeH, .VnArialH...)",
+        "Chỉ bật khi văn bản gốc dùng font chữ HOA TCVN3 (.VnTimeH, .VnArialH...)");
     public string PasteButtonText => AppLanguageManager.T("Paste from Clipboard", "Dán từ clipboard");
+    public string PasteShortText => AppLanguageManager.T("Paste", "Dán");
     public string ConvertButtonText => AppLanguageManager.T("Convert", "Chuyển đổi");
     public string CopyButtonText => AppLanguageManager.T("Copy Result", "Sao chép kết quả");
+    public string CopyShortText => AppLanguageManager.T("Copy", "Sao chép");
     public string ClearButtonText => AppLanguageManager.T("Clear", "Xóa");
     public string WarningTitle => AppLanguageManager.T("Conversion Notice", "Lưu ý chuyển đổi");
+    public string TextTabText => AppLanguageManager.T("Text", "Văn bản");
+    public string FileTabText => AppLanguageManager.T("Word / Excel File", "Tệp Word / Excel");
+    public string InputPlaceholder => AppLanguageManager.T(
+        "Paste or type garbled Vietnamese text here...",
+        "Dán hoặc nhập văn bản bị lỗi font vào đây...");
+    public string OutputPlaceholder => AppLanguageManager.T(
+        "The converted result will appear here...",
+        "Kết quả sau khi chuyển đổi sẽ hiển thị tại đây...");
+    public string FileCardTitle => AppLanguageManager.T(
+        "Select Word / Excel file to fix encoding",
+        "Chọn tệp Word / Excel cần sửa font");
+    public string FileCardSubtitle => AppLanguageManager.T(
+        "Supports .docx, .doc, .xlsx, .xls — creates a new file without overwriting the original.",
+        "Hỗ trợ .docx, .doc, .xlsx, .xls — tự động tạo tệp mới, không ghi đè tệp gốc.");
+    public string FilePathLabel => AppLanguageManager.T("Source file path", "Đường dẫn tệp nguồn");
+    public string FilePathPlaceholder => AppLanguageManager.T(
+        "Select a .docx, .doc, .xlsx or .xls file...",
+        "Chọn tệp .docx, .doc, .xlsx hoặc .xls...");
+    public string AutoUpperHint => AppLanguageManager.T(
+        "Automatically detects uppercase TCVN3 fonts (.VnXXXH) per segment.",
+        "Tự động nhận diện font chữ HOA (.VnXXXH) theo từng đoạn.");
+    public string OpenTooltip => AppLanguageManager.T("Open fixed file", "Mở tệp đã sửa font");
+    public string FolderTooltip => AppLanguageManager.T("Open containing folder", "Mở thư mục chứa tệp");
+    public string RemoveTooltip => AppLanguageManager.T("Remove from list", "Xóa khỏi danh sách");
+    public string TimeHeader => AppLanguageManager.T("Time", "Thời gian");
+    public string FileNameHeader => AppLanguageManager.T("File Name", "Tên tệp");
+    public string OutputPathHeader => AppLanguageManager.T("Output Path", "Đường dẫn xuất");
+    public string ActionsHeader => AppLanguageManager.T("Actions", "Thao tác");
 
     public FontFixerViewModel()
     {
@@ -277,6 +314,10 @@ public sealed partial class FontFixerViewModel : ObservableObject
                 ConvertToUpperCase);
 
             LastConvertedFilePath = result.OutputPath;
+            ConvertedFiles.Insert(0, new ConvertedOfficeFileItem(
+                DateTime.Now.ToString("HH:mm:ss"),
+                Path.GetFileName(result.OutputPath),
+                result.OutputPath));
             HasWarning = !string.IsNullOrWhiteSpace(result.WarningMessage);
             WarningMessage = result.WarningMessage ?? string.Empty;
 
@@ -299,16 +340,39 @@ public sealed partial class FontFixerViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenConvertedFile()
+    private void OpenConvertedFile() => OpenFileByPath(LastConvertedFilePath);
+
+    [RelayCommand]
+    private void OpenConvertedFolder() => OpenFolderByPath(LastConvertedFilePath);
+
+    [RelayCommand]
+    private void OpenConvertedFileItem(string? outputPath) => OpenFileByPath(outputPath);
+
+    [RelayCommand]
+    private void OpenConvertedFolderItem(string? outputPath) => OpenFolderByPath(outputPath);
+
+    [RelayCommand]
+    private void RemoveConvertedFileItem(ConvertedOfficeFileItem? item)
     {
-        if (!HasLastConvertedFile)
+        if (item is not null)
         {
+            ConvertedFiles.Remove(item);
+        }
+    }
+
+    private void OpenFileByPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            StatusMessage = AppLanguageManager.T(
+                "Converted file no longer exists.",
+                "Tệp đã chuyển đổi không còn tồn tại.");
             return;
         }
 
         try
         {
-            Process.Start(new ProcessStartInfo(LastConvertedFilePath) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
         catch (Exception ex)
         {
@@ -318,17 +382,19 @@ public sealed partial class FontFixerViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void OpenConvertedFolder()
+    private void OpenFolderByPath(string? path)
     {
-        if (!HasLastConvertedFile)
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
+            StatusMessage = AppLanguageManager.T(
+                "Converted file no longer exists.",
+                "Tệp đã chuyển đổi không còn tồn tại.");
             return;
         }
 
         try
         {
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{LastConvertedFilePath}\"") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
         }
         catch (Exception ex)
         {

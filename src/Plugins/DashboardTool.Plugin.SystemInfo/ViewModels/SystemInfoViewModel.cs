@@ -28,7 +28,9 @@ public sealed partial class SystemInfoViewModel : ObservableObject
     private string _warningMessage = string.Empty;
 
     [ObservableProperty]
-    private string _statusMessage = "Đang chuẩn bị đọc thông tin phần cứng...";
+    private string _statusMessage = AppLanguageManager.T(
+        "Preparing to read hardware information...",
+        "Đang chuẩn bị đọc thông tin phần cứng...");
 
     [ObservableProperty]
     private string _operatingSystem = SystemInfoFormatter.UnavailableText;
@@ -88,7 +90,7 @@ public sealed partial class SystemInfoViewModel : ObservableObject
         }
 
         IsLoading = true;
-        StatusMessage = "Đang quét thông tin phần cứng...";
+        StatusMessage = AppLanguageManager.T("Scanning hardware information...", "Đang quét thông tin phần cứng...");
 
         try
         {
@@ -124,13 +126,17 @@ public sealed partial class SystemInfoViewModel : ObservableObject
 
             HasWarning = !string.IsNullOrWhiteSpace(snapshot.SensorWarningMessage);
             WarningMessage = snapshot.SensorWarningMessage ?? string.Empty;
-            StatusMessage = $"Cập nhật lúc {snapshot.CollectedAt:HH:mm:ss}.";
+            StatusMessage = AppLanguageManager.T(
+                $"Updated at {snapshot.CollectedAt:HH:mm:ss}.",
+                $"Cập nhật lúc {snapshot.CollectedAt:HH:mm:ss}.");
         }
         catch (Exception ex)
         {
             HasWarning = true;
-            WarningMessage = $"Không thể đọc đầy đủ thông tin máy: {ex.Message}";
-            StatusMessage = "Quét phần cứng gặp lỗi.";
+            WarningMessage = AppLanguageManager.T(
+                $"Could not read full system information: {ex.Message}",
+                $"Không thể đọc đầy đủ thông tin máy: {ex.Message}");
+            StatusMessage = AppLanguageManager.T("Hardware scan failed.", "Quét phần cứng gặp lỗi.");
         }
         finally
         {

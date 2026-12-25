@@ -37,7 +37,8 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
         int Right,
         int Bottom,
         IReadOnlyList<int> RowBoundsY,
-        IReadOnlyList<int> ColBoundsX);
+        IReadOnlyList<int> ColBoundsX,
+        bool[,] HasVerticalDivider);
 
     private sealed record LayoutSegment(string Text, int X1, int X2, int Y1, int Y2, int AvgHeight);
     private sealed record LayoutRow(List<LayoutSegment> Segments, int MinY1, int MaxY2, int AvgHeight);
@@ -84,15 +85,34 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
 
             long totalNonWhitespaceChars = 0;
             var hasAnyImage = false;
+            var scannedImagePages = 0;
 
             foreach (var page in pages)
             {
                 var text = page.Text ?? string.Empty;
-                totalNonWhitespaceChars += text.Count(c => !char.IsWhiteSpace(c));
-                if (!hasAnyImage && page.GetImages().Any())
+                var pageChars = text.Count(c => !char.IsWhiteSpace(c));
+                totalNonWhitespaceChars += pageChars;
+
+                var pageArea = Math.Max(1.0, page.Width * page.Height);
+                var images = page.GetImages().ToList();
+                if (images.Count > 0)
                 {
                     hasAnyImage = true;
+                    var maxImageRatio = images.Max(img =>
+                        Math.Max(0.0, img.BoundingBox.Width * img.BoundingBox.Height) / pageArea);
+
+                    // Treat a page as scanned if a large image covers >= 35% of the page
+                    // and the embedded text layer is sparse (e.g., digital signature or stamp overlay).
+                    if (maxImageRatio >= 0.35 && pageChars < 400)
+                    {
+                        scannedImagePages++;
+                    }
                 }
+            }
+
+            if (scannedImagePages > 0)
+            {
+                return true;
             }
 
             var avgCharsPerPage = (double)totalNonWhitespaceChars / pages.Count;
@@ -159,10 +179,13 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
                     var (pngBytes, deskewedBitmap, tables) = PreprocessDeskewAndDetectTables(bitmap);
                     using (deskewedBitmap)
                     {
-                        using var pix = Pix.LoadFromMemory(pngBytes);
-                        using var ocrPage = engine.Process(pix, PageSegMode.Auto);
+                        List<OcrWordBox> wordBoxes;
+                        using (var pix = Pix.LoadFromMemory(pngBytes))
+                        using (var ocrPage = engine.Process(pix, PageSegMode.Auto))
+                        {
+                            wordBoxes = ExtractWordBoxes(ocrPage);
+                        }
 
-                        var wordBoxes = ExtractWordBoxes(ocrPage);
                         if (wordBoxes.Count == 0 && tables.Count == 0)
                         {
                             continue;
@@ -211,7 +234,7 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
             canvas.DrawBitmap(source, 0, 0);
         }
 
-        // Step 1: Remove red/blue stamp & signature ink, keep soft luminance grayscale
+        // Step 1: Suppress vivid red stamp ink only; preserve blue hyperlinks/text as clean grayscale
         var cleanPixels = cleanGray.GetPixelSpan();
         for (var i = 0; i < cleanPixels.Length; i += 4)
         {
@@ -219,10 +242,8 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
             var g = cleanPixels[i + 1];
             var r = cleanPixels[i + 2];
 
-            var isRedInk = r - g > 28 && r - b > 28;
-            var isBlueInk = b - r > 32 && b - g > 18;
-
-            if (isRedInk || isBlueInk)
+            var isVividRedStamp = r > 150 && r - g > 55 && r - b > 55;
+            if (isVividRedStamp)
             {
                 cleanPixels[i] = 255;
                 cleanPixels[i + 1] = 255;
@@ -345,7 +366,7 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
             }
         }
 
-        var tables = BuildTableGrids(hSegments, vSegments);
+        var tables = BuildTableGrids(lumGrid, width, height, hSegments, vSegments);
 
         // Erase ONLY detected table grid lines inside table regions so non-table underlines/text remain untouched
         if (tables.Count > 0)
@@ -492,6 +513,9 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
     }
 
     private static List<DetectedTableGrid> BuildTableGrids(
+        byte[] lumGrid,
+        int width,
+        int height,
         List<(int Y, int X1, int X2)> hSegments,
         List<(int X, int Y1, int Y2)> vSegments)
     {
@@ -572,7 +596,20 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
         var rowBounds = tableHLines.Select(h => h.Y).OrderBy(y => y).ToList();
         var colBounds = tableVLines.Select(v => v.X).OrderBy(x => x).ToList();
 
-        return [new DetectedTableGrid(colBounds[0], rowBounds[0], colBounds[^1], rowBounds[^1], rowBounds, colBounds)];
+        // Compute per-row vertical divider presence from the original pre-erasure lumGrid
+        var rowCount = rowBounds.Count - 1;
+        var colCount = colBounds.Count - 1;
+        var hasVerticalDivider = new bool[rowCount, Math.Max(0, colCount - 1)];
+        for (var r = 0; r < rowCount; r++)
+        {
+            for (var c = 1; c < colCount; c++)
+            {
+                hasVerticalDivider[r, c - 1] = HasVerticalDividerInLumGrid(
+                    lumGrid, width, height, colBounds[c], rowBounds[r], rowBounds[r + 1]);
+            }
+        }
+
+        return [new DetectedTableGrid(colBounds[0], rowBounds[0], colBounds[^1], rowBounds[^1], rowBounds, colBounds, hasVerticalDivider)];
     }
 
     private static List<int> ClusterNumbers(List<int> values, int tolerance)
@@ -726,91 +763,115 @@ public sealed class OcrPdfToWordConverter : IPdfToWordConverter
             var y1 = grid.RowBoundsY[r];
             var y2 = grid.RowBoundsY[r + 1];
 
-            // Detect merged bottom summary rows (empty first two columns in last row -> merged Total / In words)
-            var isSummaryRow = r == rowCount - 1 && colCount > 2
-                && OcrCroppedRegion(engine, deskewedBitmap, grid.ColBoundsX[0] + 6, y1 + 6, grid.ColBoundsX[1] - 6, y2 - 6).Count == 0
-                && OcrCroppedRegion(engine, deskewedBitmap, grid.ColBoundsX[1] + 6, y1 + 6, grid.ColBoundsX[2] - 6, y2 - 6).Count == 0;
-
-            var tr = new TableRow();
-            if (isSummaryRow)
+            // Build horizontal cell spans for this row from the precomputed pre-erasure divider map
+            var spans = new List<(int StartCol, int EndCol)>();
+            var spanStart = 0;
+            for (var c = 1; c < colCount; c++)
             {
-                var cell = new TableCell(
-                    new TableCellProperties(
-                        new TableCellWidth { Width = contentWidthTwips.ToString(), Type = TableWidthUnitValues.Dxa },
-                        new GridSpan { Val = colCount },
-                        new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Center }));
-
-                var lines = OcrCroppedRegion(engine, deskewedBitmap, grid.Left + 6, y1 + 6, grid.Right - 6, y2 - 6);
-                foreach (var line in lines)
+                if (grid.HasVerticalDivider[r, c - 1])
                 {
-                    var pPr = new ParagraphProperties(
-                        new Justification { Val = JustificationValues.Right },
-                        new SpacingBetweenLines { Before = "20", After = "20" });
-                    var rPr = new RunProperties(
-                        new RunFonts { Ascii = "Times New Roman", HighAnsi = "Times New Roman", ComplexScript = "Times New Roman" },
-                        new FontSize { Val = "20" },
-                        new Bold());
-                    cell.AppendChild(new Paragraph(pPr, new Run(rPr, new Text(line) { Space = SpaceProcessingModeValues.Preserve })));
+                    spans.Add((spanStart, c));
+                    spanStart = c;
+                }
+            }
+            spans.Add((spanStart, colCount));
+
+            var isMergedRow = spans.Count < colCount;
+            var tr = new TableRow();
+
+            foreach (var (startCol, endCol) in spans)
+            {
+                var spanCount = endCol - startCol;
+                var x1 = grid.ColBoundsX[startCol];
+                var x2 = grid.ColBoundsX[endCol];
+                var colWidthTwips = Math.Max(360, (int)Math.Round((x2 - x1) / gridWidthPx * contentWidthTwips));
+
+                var tcPr = new TableCellProperties(
+                    new TableCellWidth { Width = colWidthTwips.ToString(), Type = TableWidthUnitValues.Dxa },
+                    new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Center });
+                if (spanCount > 1)
+                {
+                    tcPr.AppendChild(new GridSpan { Val = spanCount });
                 }
 
+                var cell = new TableCell(tcPr);
+                // Safe inset (12px) prevents table border ink from leaking into OCR as '|', ']', or 's'
+                var inset = Math.Min(12, Math.Max(4, Math.Min(x2 - x1, y2 - y1) / 8));
+                var lines = OcrCroppedRegion(engine, deskewedBitmap, x1 + inset, y1 + inset, x2 - inset, y2 - inset);
                 if (lines.Count == 0)
                 {
-                    cell.AppendChild(new Paragraph());
+                    cell.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { Before = "20", After = "20" })));
+                }
+                else
+                {
+                    var justify = isMergedRow && spanCount > 1
+                        ? JustificationValues.Right
+                        : (r == 0 || startCol == 0 || endCol >= colCount - 2
+                            ? JustificationValues.Center
+                            : JustificationValues.Left);
+
+                    foreach (var line in lines)
+                    {
+                        var pPr = new ParagraphProperties(
+                            new Justification { Val = justify },
+                            new SpacingBetweenLines { Before = "20", After = "20" });
+                        var rPr = new RunProperties(
+                            new RunFonts { Ascii = "Times New Roman", HighAnsi = "Times New Roman", ComplexScript = "Times New Roman" },
+                            new FontSize { Val = "20" });
+                        if (r == 0 || isMergedRow)
+                        {
+                            rPr.AppendChild(new Bold());
+                        }
+
+                        cell.AppendChild(new Paragraph(
+                            pPr,
+                            new Run(rPr, new Text(line) { Space = SpaceProcessingModeValues.Preserve })));
+                    }
                 }
 
                 tr.AppendChild(cell);
-            }
-            else
-            {
-                for (var c = 0; c < colCount; c++)
-                {
-                    var x1 = grid.ColBoundsX[c];
-                    var x2 = grid.ColBoundsX[c + 1];
-                    var colWidthTwips = Math.Max(360, (int)Math.Round((x2 - x1) / gridWidthPx * contentWidthTwips));
-
-                    var cell = new TableCell(
-                        new TableCellProperties(
-                            new TableCellWidth { Width = colWidthTwips.ToString(), Type = TableWidthUnitValues.Dxa },
-                            new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Center }));
-
-                    var lines = OcrCroppedRegion(engine, deskewedBitmap, x1 + 6, y1 + 6, x2 - 6, y2 - 6);
-                    if (lines.Count == 0)
-                    {
-                        cell.AppendChild(new Paragraph(new ParagraphProperties(new SpacingBetweenLines { Before = "20", After = "20" })));
-                    }
-                    else
-                    {
-                        var justify = r == 0 || c == 0 || c >= colCount - 3
-                            ? JustificationValues.Center
-                            : JustificationValues.Left;
-
-                        foreach (var line in lines)
-                        {
-                            var pPr = new ParagraphProperties(
-                                new Justification { Val = justify },
-                                new SpacingBetweenLines { Before = "20", After = "20" });
-                            var rPr = new RunProperties(
-                                new RunFonts { Ascii = "Times New Roman", HighAnsi = "Times New Roman", ComplexScript = "Times New Roman" },
-                                new FontSize { Val = "20" });
-                            if (r == 0)
-                            {
-                                rPr.AppendChild(new Bold());
-                            }
-
-                            cell.AppendChild(new Paragraph(
-                                pPr,
-                                new Run(rPr, new Text(line) { Space = SpaceProcessingModeValues.Preserve })));
-                        }
-                    }
-
-                    tr.AppendChild(cell);
-                }
             }
 
             tbl.AppendChild(tr);
         }
 
         body.AppendChild(tbl);
+    }
+
+    private static bool HasVerticalDividerInLumGrid(
+        byte[] lumGrid,
+        int width,
+        int height,
+        int divX,
+        int rowTopY,
+        int rowBottomY)
+    {
+        var yStart = Math.Clamp(rowTopY + 14, 0, height - 1);
+        var yEnd = Math.Clamp(rowBottomY - 14, yStart, height - 1);
+        var spanY = yEnd - yStart + 1;
+        if (spanY < 10)
+        {
+            return true;
+        }
+
+        var xStart = Math.Clamp(divX - 10, 0, width - 1);
+        var xEnd = Math.Clamp(divX + 10, xStart, width - 1);
+        var hitRows = 0;
+
+        for (var y = yStart; y <= yEnd; y++)
+        {
+            var rowOffset = y * width;
+            for (var x = xStart; x <= xEnd; x++)
+            {
+                if (lumGrid[rowOffset + x] < 228)
+                {
+                    hitRows++;
+                    break;
+                }
+            }
+        }
+
+        return (double)hitRows / spanY >= 0.65;
     }
 
     private static List<string> OcrCroppedRegion(TesseractEngine engine, SKBitmap source, int x1, int y1, int x2, int y2)

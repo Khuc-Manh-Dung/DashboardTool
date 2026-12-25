@@ -41,7 +41,7 @@ public sealed partial class DiskHealthViewModel : ObservableObject
     private string _bannerWarningMessage = string.Empty;
 
     [ObservableProperty]
-    private string _statusMessage = "Đang kiểm tra ổ đĩa...";
+    private string _statusMessage = AppLanguageManager.T("Checking drives...", "Đang kiểm tra ổ đĩa...");
 
     public DiskHealthViewModel()
     {
@@ -57,7 +57,7 @@ public sealed partial class DiskHealthViewModel : ObservableObject
         }
 
         IsScanning = true;
-        StatusMessage = "Đang gọi smartctl để quét ổ đĩa...";
+        StatusMessage = AppLanguageManager.T("Calling smartctl to scan drives...", "Đang gọi smartctl để quét ổ đĩa...");
 
         try
         {
@@ -80,14 +80,20 @@ public sealed partial class DiskHealthViewModel : ObservableObject
             BannerWarningMessage = result.WarningBanner ?? string.Empty;
 
             StatusMessage = result.IsSmartctlAvailable
-                ? $"Đã phát hiện {Drives.Count} ổ đĩa (smartctl)."
-                : $"Đã phát hiện {Drives.Count} ổ đĩa (Windows Storage WMI).";
+                ? AppLanguageManager.T(
+                    $"Detected {Drives.Count} drive(s) (smartctl).",
+                    $"Đã phát hiện {Drives.Count} ổ đĩa (smartctl).")
+                : AppLanguageManager.T(
+                    $"Detected {Drives.Count} drive(s) (Windows Storage WMI).",
+                    $"Đã phát hiện {Drives.Count} ổ đĩa (Windows Storage WMI).");
         }
         catch (Exception ex)
         {
             HasBannerWarning = true;
-            BannerWarningMessage = $"Lỗi khi quét ổ đĩa: {ex.Message}";
-            StatusMessage = "Quét ổ đĩa thất bại.";
+            BannerWarningMessage = AppLanguageManager.T(
+                $"Error scanning drives: {ex.Message}",
+                $"Lỗi khi quét ổ đĩa: {ex.Message}");
+            StatusMessage = AppLanguageManager.T("Drive scan failed.", "Quét ổ đĩa thất bại.");
         }
         finally
         {
@@ -153,8 +159,8 @@ public sealed partial class DiskHealthViewModel : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Chọn tệp smartctl.exe",
-            Filter = "smartctl.exe|smartctl.exe|Tệp thực thi (*.exe)|*.exe"
+            Title = AppLanguageManager.T("Select smartctl.exe", "Chọn tệp smartctl.exe"),
+            Filter = AppLanguageManager.T("smartctl.exe|smartctl.exe|Executable (*.exe)|*.exe", "smartctl.exe|smartctl.exe|Tệp thực thi (*.exe)|*.exe")
         };
 
         if (dialog.ShowDialog() == true)

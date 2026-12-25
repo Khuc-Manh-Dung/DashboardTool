@@ -71,15 +71,15 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     [
         new(WifiSecurityType.Wpa, "WPA / WPA2 / WPA3"),
         new(WifiSecurityType.Wep, "WEP"),
-        new(WifiSecurityType.None, "Không mật khẩu")
+        new(WifiSecurityType.None, AppLanguageManager.T("No password", "Không mật khẩu"))
     ];
 
     public IReadOnlyList<EccOption> EccLevels { get; } =
     [
-        new(QRCodeGenerator.ECCLevel.L, "L (Thấp - 7%)"),
-        new(QRCodeGenerator.ECCLevel.M, "M (Trung bình - 15%)"),
-        new(QRCodeGenerator.ECCLevel.Q, "Q (Khá cao - 25%)"),
-        new(QRCodeGenerator.ECCLevel.H, "H (Cao - 30%)")
+        new(QRCodeGenerator.ECCLevel.L, AppLanguageManager.T("L (Low - 7%)", "L (Thấp - 7%)")),
+        new(QRCodeGenerator.ECCLevel.M, AppLanguageManager.T("M (Medium - 15%)", "M (Trung bình - 15%)")),
+        new(QRCodeGenerator.ECCLevel.Q, AppLanguageManager.T("Q (Quartile - 25%)", "Q (Khá cao - 25%)")),
+        new(QRCodeGenerator.ECCLevel.H, AppLanguageManager.T("H (High - 30%)", "H (Cao - 30%)"))
     ];
 
     public string SaveSvgText => AppLanguageManager.T("Save SVG...", "Lưu SVG...");
@@ -174,7 +174,9 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     private string _contrastWarningMessage = string.Empty;
 
     [ObservableProperty]
-    private string _statusMessage = "Nhập nội dung để xem trước mã QR.";
+    private string _statusMessage = AppLanguageManager.T(
+        "Enter content to preview the QR code.",
+        "Nhập nội dung để xem trước mã QR.");
 
     [ObservableProperty]
     private bool _isBatchRunning;
@@ -275,8 +277,8 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Chọn ảnh logo chèn vào giữa mã QR",
-            Filter = "Tệp ảnh|*.png;*.jpg;*.jpeg;*.webp"
+            Title = AppLanguageManager.T("Select center logo image for QR code", "Chọn ảnh logo chèn vào giữa mã QR"),
+            Filter = AppLanguageManager.T("Image files|*.png;*.jpg;*.jpeg;*.webp", "Tệp ảnh|*.png;*.jpg;*.jpeg;*.webp")
         };
 
         if (dialog.ShowDialog() == true)
@@ -293,14 +295,14 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(CurrentPayload) || _latestPngBytes is null)
         {
-            StatusMessage = "Chưa có mã QR hợp lệ để lưu.";
+            StatusMessage = AppLanguageManager.T("No valid QR code to save.", "Chưa có mã QR hợp lệ để lưu.");
             return;
         }
 
         var dialog = new SaveFileDialog
         {
-            Title = "Lưu mã QR dạng PNG",
-            Filter = "Ảnh PNG (*.png)|*.png",
+            Title = AppLanguageManager.T("Save QR code as PNG", "Lưu mã QR dạng PNG"),
+            Filter = AppLanguageManager.T("PNG Image (*.png)|*.png", "Ảnh PNG (*.png)|*.png"),
             FileName = $"qr-{DateTime.Now:yyyyMMdd-HHmmss}.png"
         };
 
@@ -311,7 +313,7 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
 
         var outputPath = FilePathHelper.GetUniqueFilePath(dialog.FileName);
         File.WriteAllBytes(outputPath, _latestPngBytes);
-        StatusMessage = $"Đã lưu PNG: {outputPath}";
+        StatusMessage = AppLanguageManager.T($"Saved PNG: {outputPath}", $"Đã lưu PNG: {outputPath}");
     }
 
     [RelayCommand]
@@ -319,14 +321,14 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(CurrentPayload))
         {
-            StatusMessage = "Chưa có mã QR hợp lệ để lưu.";
+            StatusMessage = AppLanguageManager.T("No valid QR code to save.", "Chưa có mã QR hợp lệ để lưu.");
             return;
         }
 
         var dialog = new SaveFileDialog
         {
-            Title = "Lưu mã QR dạng SVG",
-            Filter = "Đồ họa vector SVG (*.svg)|*.svg",
+            Title = AppLanguageManager.T("Save QR code as SVG", "Lưu mã QR dạng SVG"),
+            Filter = AppLanguageManager.T("SVG Vector (*.svg)|*.svg", "Đồ họa vector SVG (*.svg)|*.svg"),
             FileName = $"qr-{DateTime.Now:yyyyMMdd-HHmmss}.svg"
         };
 
@@ -338,7 +340,7 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
         var svg = _renderService.RenderSvg(CurrentPayload, BuildOptions());
         var outputPath = FilePathHelper.GetUniqueFilePath(dialog.FileName);
         File.WriteAllText(outputPath, svg, Encoding.UTF8);
-        StatusMessage = $"Đã lưu SVG: {outputPath}";
+        StatusMessage = AppLanguageManager.T($"Saved SVG: {outputPath}", $"Đã lưu SVG: {outputPath}");
     }
 
     [RelayCommand]
@@ -346,12 +348,12 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
     {
         if (PreviewImage is null)
         {
-            StatusMessage = "Chưa có ảnh QR để copy.";
+            StatusMessage = AppLanguageManager.T("No QR image to copy.", "Chưa có ảnh QR để copy.");
             return;
         }
 
         Clipboard.SetImage(PreviewImage);
-        StatusMessage = "Đã copy ảnh mã QR vào Clipboard.";
+        StatusMessage = AppLanguageManager.T("Copied QR image to Clipboard.", "Đã copy ảnh mã QR vào Clipboard.");
     }
 
     [RelayCommand]
@@ -428,7 +430,9 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
             {
                 _latestPngBytes = null;
                 PreviewImage = null;
-                StatusMessage = "Vui lòng nhập đầy đủ thông tin bắt buộc để tạo mã QR.";
+                StatusMessage = AppLanguageManager.T(
+                    "Please enter all required fields to generate the QR code.",
+                    "Vui lòng nhập đầy đủ thông tin bắt buộc để tạo mã QR.");
                 return;
             }
 
@@ -436,8 +440,10 @@ public sealed partial class QrGeneratorViewModel : ObservableObject
             _latestPngBytes = bytes;
             PreviewImage = _renderService.BytesToBitmapSource(bytes);
             StatusMessage = HasLogo
-                ? "Xem trước sẵn sàng (tự động dùng mức sửa lỗi H do có chèn logo)."
-                : "Xem trước sẵn sàng.";
+                ? AppLanguageManager.T(
+                    "Preview ready (auto error correction level H for center logo).",
+                    "Xem trước sẵn sàng (tự động dùng mức sửa lỗi H do có chèn logo).")
+                : AppLanguageManager.T("Preview ready.", "Xem trước sẵn sàng.");
         }
         catch (Exception ex)
         {

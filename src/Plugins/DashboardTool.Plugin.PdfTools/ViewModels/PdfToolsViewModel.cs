@@ -22,7 +22,7 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     private bool _isBusy;
 
     [ObservableProperty]
-    private string _statusMessage = "Ready to convert PDF to Word.";
+    private string _statusMessage = AppLanguageManager.T("Ready to convert PDF to Word.", "Sẵn sàng chuyển đổi PDF sang Word.");
 
     [ObservableProperty]
     private bool _isWordMissing;
@@ -37,12 +37,19 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     private string _wordOutputDocx = string.Empty;
 
     public string ProviderName => _pdfToWordConverter.ProviderName;
+    public string WordMissingTitle => AppLanguageManager.T("Microsoft Word Not Found", "Không tìm thấy Microsoft Word");
     public string SourcePdfLabel => AppLanguageManager.T("Source PDF File", "Tệp PDF nguồn");
+    public string SourcePdfPlaceholder => AppLanguageManager.T("Select .pdf file...", "Chọn tệp .pdf...");
     public string SelectPdfText => AppLanguageManager.T("Select PDF...", "Chọn PDF...");
     public string OutputWordLabel => AppLanguageManager.T("Output Word File (.docx)", "Tệp Word đầu ra (.docx)");
+    public string OutputWordPlaceholder => AppLanguageManager.T(
+        "Default: same folder as source PDF (no overwrite)",
+        "Mặc định: cùng thư mục với tệp PDF gốc (không ghi đè)");
     public string SaveAsText => AppLanguageManager.T("Save As...", "Lưu tại...");
     public string ConvertText => AppLanguageManager.T("Convert to Word", "Chuyển sang Word");
     public string ConvertedFilesTitle => AppLanguageManager.T("Converted Files", "Danh sách tệp đã chuyển");
+    public string OpenText => AppLanguageManager.T("Open", "Mở tệp");
+    public string FolderText => AppLanguageManager.T("Folder", "Thư mục");
 
     public PdfToolsViewModel()
         : this(CreateDefaultConverter())
@@ -68,8 +75,8 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Chọn tệp PDF cần chuyển sang Word",
-            Filter = "Tệp PDF (*.pdf)|*.pdf"
+            Title = AppLanguageManager.T("Select PDF file to convert to Word", "Chọn tệp PDF cần chuyển sang Word"),
+            Filter = AppLanguageManager.T("PDF Files (*.pdf)|*.pdf", "Tệp PDF (*.pdf)|*.pdf")
         };
 
         if (dialog.ShowDialog() != true)
@@ -88,8 +95,8 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Chọn vị trí lưu tệp Word (.docx)",
-            Filter = "Tệp Word (*.docx)|*.docx",
+            Title = AppLanguageManager.T("Select output Word (.docx) location", "Chọn vị trí lưu tệp Word (.docx)"),
+            Filter = AppLanguageManager.T("Word Files (*.docx)|*.docx", "Tệp Word (*.docx)|*.docx"),
             FileName = string.IsNullOrWhiteSpace(WordInputPdf)
                 ? "output.docx"
                 : Path.GetFileNameWithoutExtension(WordInputPdf) + ".docx"
@@ -117,12 +124,12 @@ public sealed partial class PdfToolsViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(WordInputPdf) || !File.Exists(WordInputPdf))
         {
-            StatusMessage = "Vui lòng chọn tệp PDF hợp lệ.";
+            StatusMessage = AppLanguageManager.T("Please select a valid PDF file.", "Vui lòng chọn tệp PDF hợp lệ.");
             return;
         }
 
         IsBusy = true;
-        StatusMessage = "Đang chuyển đổi PDF sang Word qua Microsoft Word...";
+        StatusMessage = AppLanguageManager.T("Converting PDF to Word...", "Đang chuyển đổi PDF sang Word...");
 
         try
         {
@@ -133,11 +140,15 @@ public sealed partial class PdfToolsViewModel : ObservableObject
                 Path.GetFileName(output),
                 output,
                 DateTime.Now.ToString("HH:mm:ss")));
-            StatusMessage = $"Converted successfully: {output}";
+            StatusMessage = AppLanguageManager.T(
+                $"Converted successfully: {output}",
+                $"Đã chuyển đổi thành công: {output}");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Conversion error: {ex.Message}";
+            StatusMessage = AppLanguageManager.T(
+                $"Conversion error: {ex.Message}",
+                $"Lỗi chuyển đổi: {ex.Message}");
         }
         finally
         {
@@ -150,7 +161,7 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
         {
-            StatusMessage = "File not found.";
+            StatusMessage = AppLanguageManager.T("File not found.", "Không tìm thấy tệp.");
             return;
         }
 
@@ -166,7 +177,7 @@ public sealed partial class PdfToolsViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
         {
-            StatusMessage = "File not found.";
+            StatusMessage = AppLanguageManager.T("File not found.", "Không tìm thấy tệp.");
             return;
         }
 

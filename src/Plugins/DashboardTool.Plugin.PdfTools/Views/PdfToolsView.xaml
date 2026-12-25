@@ -12,7 +12,7 @@
         </Grid.RowDefinitions>
 
         <ui:InfoBar Grid.Row="0"
-                    Title="Microsoft Word Not Found"
+                    Title="{Binding WordMissingTitle}"
                     Message="{Binding WordUnavailableMessage}"
                     Severity="Warning"
                     IsOpen="{Binding IsWordMissing}"
@@ -75,7 +75,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0"
-                                PlaceholderText="Select .pdf file..."
+                                PlaceholderText="{Binding SourcePdfPlaceholder}"
                                 Text="{Binding WordInputPdf, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button Grid.Column="2"
                                Content="{Binding SelectPdfText}"
@@ -95,7 +95,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBox Grid.Column="0"
-                                PlaceholderText="Default: same folder as source PDF (no overwrite)"
+                                PlaceholderText="{Binding OutputWordPlaceholder}"
                                 Text="{Binding WordOutputDocx, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button Grid.Column="2"
                                Content="{Binding SaveAsText}"
@@ -154,13 +154,13 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0">
-                                        <ui:Button Content="Open"
+                                        <ui:Button Content="{Binding DataContext.OpenText, ElementName=RootControl}"
                                                    Appearance="Primary"
                                                    Padding="12,5"
                                                    Margin="0,0,6,0"
                                                    Command="{Binding DataContext.OpenConvertedFileCommand, ElementName=RootControl}"
                                                    CommandParameter="{Binding OutputPath}" />
-                                        <ui:Button Content="Folder"
+                                        <ui:Button Content="{Binding DataContext.FolderText, ElementName=RootControl}"
                                                    Padding="12,5"
                                                    Command="{Binding DataContext.OpenContainingFolderCommand, ElementName=RootControl}"
                                                    CommandParameter="{Binding OutputPath}" />

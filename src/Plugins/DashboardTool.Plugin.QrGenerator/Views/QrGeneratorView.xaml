@@ -91,14 +91,14 @@
                                 Padding="20,18"
                                 Visibility="{Binding IsWifiMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
-                        <TextBlock Text="Wi-Fi Name (SSID)"
+                        <TextBlock Text="{Binding WifiNameLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ui:TextBox PlaceholderText="e.g. Home_5G"
                                     Text="{Binding WifiSsid, UpdateSourceTrigger=PropertyChanged}"
                                     Margin="0,0,0,12" />
 
-                        <TextBlock Text="Security"
+                        <TextBlock Text="{Binding SecurityLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ComboBox ItemsSource="{Binding WifiSecurities}"
@@ -106,14 +106,14 @@
                                   DisplayMemberPath="DisplayName"
                                   Margin="0,0,0,12" />
 
-                        <TextBlock Text="Password"
+                        <TextBlock Text="{Binding PasswordLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ui:TextBox PlaceholderText="Enter Wi-Fi password..."
                                     Text="{Binding WifiPassword, UpdateSourceTrigger=PropertyChanged}"
                                     Margin="0,0,0,12" />
 
-                        <CheckBox Content="Hidden network (Hidden SSID)"
+                        <CheckBox Content="{Binding HiddenWifiLabel}"
                                   Foreground="{DynamicResource Glass.TextPrimaryBrush}"
                                   IsChecked="{Binding WifiHidden}" />
                     </StackPanel>
@@ -124,7 +124,7 @@
                                 Padding="20,18"
                                 Visibility="{Binding IsVCardMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
-                        <TextBlock Text="Full Name *"
+                        <TextBlock Text="{Binding FullNameLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ui:TextBox PlaceholderText="Nguyen Van A"
@@ -138,7 +138,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Phone"
+                                <TextBlock Text="{Binding PhoneLabel}"
                                            Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                            Margin="0,0,0,6" />
                                 <ui:TextBox PlaceholderText="0901234567"
@@ -160,13 +160,13 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Organization"
+                                <TextBlock Text="{Binding OrgLabel}"
                                            Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                            Margin="0,0,0,6" />
                                 <ui:TextBox Text="{Binding VCardOrganization, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Title"
+                                <TextBlock Text="{Binding TitleLabel}"
                                            Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                            Margin="0,0,0,6" />
                                 <ui:TextBox Text="{Binding VCardTitle, UpdateSourceTrigger=PropertyChanged}" />
@@ -180,7 +180,7 @@
                                     Text="{Binding VCardWebsite, UpdateSourceTrigger=PropertyChanged}"
                                     Margin="0,0,0,12" />
 
-                        <TextBlock Text="Address"
+                        <TextBlock Text="{Binding AddressLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ui:TextBox Text="{Binding VCardAddress, UpdateSourceTrigger=PropertyChanged}" />
@@ -192,7 +192,7 @@
                                 Padding="20,18"
                                 Visibility="{Binding IsVietQrMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
-                        <TextBlock Text="Bank (NAPAS)"
+                        <TextBlock Text="{Binding BankLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ComboBox ItemsSource="{Binding Banks}"
@@ -207,13 +207,13 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="BIN (6 digits) *"
+                                <TextBlock Text="{Binding BinLabel}"
                                            Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                            Margin="0,0,0,6" />
                                 <ui:TextBox Text="{Binding VietQrBin, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Account Number *"
+                                <TextBlock Text="{Binding AccountLabel}"
                                            Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                            Margin="0,0,0,6" />
                                 <ui:TextBox PlaceholderText="Enter account number..."
@@ -221,14 +221,14 @@
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Amount (VND, optional)"
+                        <TextBlock Text="{Binding AmountLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ui:TextBox PlaceholderText="e.g. 50000"
                                     Text="{Binding VietQrAmountText, UpdateSourceTrigger=PropertyChanged}"
                                     Margin="0,0,0,12" />
 
-                        <TextBlock Text="Transfer Note (optional)"
+                        <TextBlock Text="{Binding NoteLabel}"
                                    Style="{DynamicResource Glass.FieldLabelTextStyle}"
                                    Margin="0,0,0,6" />
                         <ui:TextBox PlaceholderText="Payment description"
